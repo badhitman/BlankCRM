@@ -46,12 +46,14 @@
         <col style="width:50px;" />
     </ColGroup>
     <HeaderContent>
+        <MudTh>№</MudTh>
         <MudTh>Дата</MudTh>
         <MudTh>Статус</MudTh>
         <MudTh>Примечание</MudTh>
         <MudTh></MudTh>
     </HeaderContent>
     <RowTemplate>
+        <MudTd DataLabel="№">@GetNum(context)</MudTd>
         <MudTd title="@context.ToString()" DataLabel="Дата">@context.DateOperation.ToString("d", GlobalStaticConstants.RU)</MudTd>
         <MudTd DataLabel="Статус">@context.StatusDocument.DescriptionInfo()</MudTd>
         <MudTd DataLabel="Примечание">@context.Name</MudTd>

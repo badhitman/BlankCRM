@@ -30,6 +30,10 @@ public partial class OrderStatusesTableComponent : BlazorBusyComponentBaseAuthMo
     string? createdName, editName;
     int? editRowId;
 
+    TPaginationResponseStandardModel<OrderStatusRetailDocumentModelDB>? res;
+    List<OrderStatusRetailDocumentModelDB>? resElements;
+
+    TableState? tState;
     MudTable<OrderStatusRetailDocumentModelDB>? tableRef;
     OrderStatusRetailDocumentModelDB? elementBeforeEdit;
 
@@ -211,6 +215,7 @@ public partial class OrderStatusesTableComponent : BlazorBusyComponentBaseAuthMo
 
     async Task<TableData<OrderStatusRetailDocumentModelDB>> ServerReload(TableState state, CancellationToken token)
     {
+        tState = state;
         TPaginationRequestStandardModel<SelectOrderStatusesRetailDocumentsRequestModel> req = new()
         {
             Payload = new()
@@ -219,8 +224,17 @@ public partial class OrderStatusesTableComponent : BlazorBusyComponentBaseAuthMo
             }
         };
         await SetBusyAsync(token: token);
-        TPaginationResponseStandardModel<OrderStatusRetailDocumentModelDB> res = await RetailRepo.SelectOrderDocumentStatusesAsync(req, token);
+        res = await RetailRepo.SelectOrderDocumentStatusesAsync(req, token);
         await SetBusyAsync(false, token);
-        return new TableData<OrderStatusRetailDocumentModelDB>() { TotalItems = res.TotalRowsCount, Items = res.Response?.OrderByDescending(x => x.DateOperation).ThenByDescending(os => os.Id) };
+        resElements = res.Response?.OrderByDescending(x => x.DateOperation).ThenByDescending(os => os.Id).ToList();
+        return new TableData<OrderStatusRetailDocumentModelDB>() { TotalItems = res.TotalRowsCount, Items = resElements };
+    }
+
+    int GetNum(OrderStatusRetailDocumentModelDB row)
+    {
+        if (resElements is null || tState is null)
+            return 0;
+
+        return tState.Page * tState.PageSize + resElements.IndexOf(row);
     }
 }
