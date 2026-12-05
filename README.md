@@ -1,6 +1,6 @@
 ## Blank CRM (набор микро-сервисов)
-- [MQTTNet сервер](https://github.com/dotnet/MQTTnet) для организации функциональности двусторонней связи "реального времени"
 - ui пакеты: [MudBlazor 9](https://github.com/MudBlazor/MudBlazor/) и два WYSIWYG: [CKEditor](https://ckeditor.com/) + [TinyMCE](https://www.tiny.cloud). Примечание: **TinyMCE** поддерживает вставку картинок непосредственно в редакторе, а в **CKEditor** нет такой базовой функциональности
+- [MQTTNet сервер](https://github.com/dotnet/MQTTnet) для организации функциональности двусторонней связи "реального времени"
 - Кроссплатформенный [.NET MAUI клиент](https://github.com/badhitman/BlankCRM?tab=readme-ov-file#tools-maui-app) (Win, Android и т.д.), который использует собственный [Rest/Api](#apirestservice)
 - Связь между службами через RabbitMQ[^1] ↔ MQTT в режиме `запрос-ответ`: при отправке сообщения в очередь (через RabbitMQ), отправитель, в случае необходимости, получает ответ (в границах таймаута) и возвращает результат вызывающему (через MQTT). При использовании вызова такой команды удалённого сервиса проходит так, как если бы это был обычный `await` запрос к базе данных или rest/api. Вместе с тем есть возможность отправить команду в режиме "отправил и забыл"
 - .NET Aspire: [набор инструментов для оркестрации](https://github.com/badhitman/BlankCRM/tree/main/BlankCRM.AppHost): мониторинг сервисов (телеметрия, трассировка). ![aspire main](img/aspire-main.png)
