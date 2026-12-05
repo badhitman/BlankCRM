@@ -2,6 +2,7 @@ using Microsoft.Extensions.Configuration;
 using ServicesLib;
 using System.Text;
 using SharedLib;
+using Aspire.Hosting.Dotnet;
 
 namespace DesignerApp.AppHost;
 
@@ -93,38 +94,38 @@ public class Program
         IResourceBuilder<IResourceWithConnectionString> identityConnectionStr = builder.AddConnectionString($"IdentityConnection{_modePrefix}");
 
 #if OUTER_DATA
-        IResourceBuilder<ProjectResource> apiBreezRuService = builder.AddProject<Projects.ApiBreezRuService>("apibreezrueservice")
+        IResourceBuilder<DotnetProjectResource> apiBreezRuService = builder.AddDotnetProject("apibreezrueservice","../micro-services/outer/ApiBreezRuService/ApiBreezRuService.csproj")
             .WithEnvironment(act => rabbitConfig.ForEach(x => act.EnvironmentVariables.Add(x.Key, x.Value ?? "")))
             .WithEnvironment(act => mongoConfig.ForEach(x => act.EnvironmentVariables.Add(x.Key, x.Value ?? "")))
             .WithReference(builder.AddConnectionString($"ApiBreezRuConnection{_modePrefix}"))
             ;
 
-        IResourceBuilder<ProjectResource> apiDaichiBusinessService = builder.AddProject<Projects.ApiDaichiBusinessService>("apidaichibusinesseservice")
+        IResourceBuilder<DotnetProjectResource> apiDaichiBusinessService = builder.AddDotnetProject("apidaichibusinesseservice","../micro-services/outer/ApiDaichiBusinessService/ApiDaichiBusinessService.csproj")
             .WithEnvironment(act => rabbitConfig.ForEach(x => act.EnvironmentVariables.Add(x.Key, x.Value ?? "")))
             .WithEnvironment(act => mongoConfig.ForEach(x => act.EnvironmentVariables.Add(x.Key, x.Value ?? "")))
             .WithReference(builder.AddConnectionString($"ApiDaichiBusinessConnection{_modePrefix}"))
             ;
 
-        IResourceBuilder<ProjectResource> apiRusklimatComService = builder.AddProject<Projects.ApiRusklimatComService>("apirusklimatcomeservice")
+        IResourceBuilder<DotnetProjectResource> apiRusklimatComService = builder.AddDotnetProject("apirusklimatcomeservice","../micro-services/outer/ApiRusklimatComService/ApiRusklimatComService.csproj")
             .WithEnvironment(act => rabbitConfig.ForEach(x => act.EnvironmentVariables.Add(x.Key, x.Value ?? "")))
             .WithEnvironment(act => mongoConfig.ForEach(x => act.EnvironmentVariables.Add(x.Key, x.Value ?? "")))
             .WithReference(builder.AddConnectionString($"ApiRusklimatComConnection{_modePrefix}"))
             ;
 
-        IResourceBuilder<ProjectResource> feedsHaierProffRuService = builder.AddProject<Projects.FeedsHaierProffRuService>("feedshaierproffrueservice")
+        IResourceBuilder<DotnetProjectResource> feedsHaierProffRuService = builder.AddDotnetProject("feedshaierproffrueservice","../micro-services/outer/FeedsHaierProffRuService/FeedsHaierProffRuService.csproj")
             .WithEnvironment(act => rabbitConfig.ForEach(x => act.EnvironmentVariables.Add(x.Key, x.Value ?? "")))
             .WithEnvironment(act => mongoConfig.ForEach(x => act.EnvironmentVariables.Add(x.Key, x.Value ?? "")))
             .WithReference(builder.AddConnectionString($"FeedsHaierProffRuConnection{_modePrefix}"))
             ;
 #endif
 
-        IResourceBuilder<ProjectResource> realtimeService = builder.AddProject<Projects.RealtimeService>("realtimeservice")
+        IResourceBuilder<DotnetProjectResource> realtimeService = builder.AddDotnetProject("realtimeservice", "../micro-services/RealtimeService/RealtimeService.csproj")
             .WithEnvironment(act => rabbitConfig.ForEach(x => act.EnvironmentVariables.Add(x.Key, x.Value ?? "")))
             .WithEnvironment(act => mongoConfig.ForEach(x => act.EnvironmentVariables.Add(x.Key, x.Value ?? "")))
             .WithReference(builder.AddConnectionString($"RealtimeConnection{_modePrefix}"))
             ;
 
-        IResourceBuilder<ProjectResource> indexingService = builder.AddProject<Projects.IndexingService>("indexingservice")
+        IResourceBuilder<DotnetProjectResource> indexingService = builder.AddDotnetProject("indexingservice", "../micro-services/IndexingService/IndexingService.csproj")
             .WithEnvironment(act => rabbitConfig.ForEach(x => act.EnvironmentVariables.Add(x.Key, x.Value ?? "")))
             .WithEnvironment(act => mongoConfig.ForEach(x => act.EnvironmentVariables.Add(x.Key, x.Value ?? "")))
             .WithReference(builder.AddConnectionString($"IndexingServiceConnection{_modePrefix}"))
@@ -133,7 +134,7 @@ public class Program
             .WaitFor(realtimeService)
             ;
 
-        IResourceBuilder<ProjectResource> kladrService = builder.AddProject<Projects.KladrService>("kladreservice")
+        IResourceBuilder<DotnetProjectResource> kladrService = builder.AddDotnetProject("kladreservice", "../micro-services/KladrService/KladrService.csproj")
             .WithEnvironment(act => rabbitConfig.ForEach(x => act.EnvironmentVariables.Add(x.Key, x.Value ?? "")))
             .WithEnvironment(act => mongoConfig.ForEach(x => act.EnvironmentVariables.Add(x.Key, x.Value ?? "")))
             .WithReference(builder.AddConnectionString($"KladrConnection{_modePrefix}"))
@@ -142,7 +143,7 @@ public class Program
             .WaitFor(realtimeService)
             ;
 
-        IResourceBuilder<ProjectResource> firebaseService = builder.AddProject<Projects.FirebaseService>("firebaseeservice")
+        IResourceBuilder<DotnetProjectResource> firebaseService = builder.AddDotnetProject("firebaseeservice", "../micro-services/FirebaseService/FirebaseService.csproj")
             .WithEnvironment(act => rabbitConfig.ForEach(x => act.EnvironmentVariables.Add(x.Key, x.Value ?? "")))
             .WithEnvironment(act => mongoConfig.ForEach(x => act.EnvironmentVariables.Add(x.Key, x.Value ?? "")))
             .WithEnvironment("GOOGLE_APPLICATION_CREDENTIALS", Environment.GetEnvironmentVariable("GOOGLE_APPLICATION_CREDENTIALS"))
@@ -152,7 +153,7 @@ public class Program
             .WaitFor(realtimeService)
             ;
 
-        IResourceBuilder<ProjectResource> apiRestService = builder.AddProject<Projects.ApiRestService>("apirestservice")
+        IResourceBuilder<DotnetProjectResource> apiRestService = builder.AddDotnetProject("apirestservice", "../micro-services/ApiRestService/ApiRestService.csproj")
             .WithReference(redisConnectionStr)
             .WithEnvironment(act => apiAccessConfig.ForEach(x => act.EnvironmentVariables.Add(x.Key, x.Value ?? "")))
             .WithEnvironment(act => rabbitConfig.ForEach(x => act.EnvironmentVariables.Add(x.Key, x.Value ?? "")))
@@ -161,7 +162,7 @@ public class Program
             .WaitFor(realtimeService)
             ;
 
-        IResourceBuilder<ProjectResource> commerceService = builder.AddProject<Projects.CommerceService>("commerceservice")
+        IResourceBuilder<DotnetProjectResource> commerceService = builder.AddDotnetProject("commerceservice", "../micro-services/CommerceService/CommerceService.csproj")
             .WithEnvironment(act => rabbitConfig.ForEach(x => act.EnvironmentVariables.Add(x.Key, x.Value ?? "")))
             .WithReference(builder.AddConnectionString($"CommerceConnection{_modePrefix}"))
             .WithReference(redisConnectionStr)
@@ -170,7 +171,7 @@ public class Program
             .WaitFor(realtimeService)
             ;
 
-        IResourceBuilder<ProjectResource> bankService = builder.AddProject<Projects.BankService>("bankservice")
+        IResourceBuilder<DotnetProjectResource> bankService = builder.AddDotnetProject("bankservice", "../micro-services/BankService/BankService.csproj")
             .WithEnvironment(act => rabbitConfig.ForEach(x => act.EnvironmentVariables.Add(x.Key, x.Value ?? "")))
             .WithReference(builder.AddConnectionString($"BankConnection{_modePrefix}"))
             .WithReference(redisConnectionStr)
@@ -179,7 +180,7 @@ public class Program
             .WaitFor(realtimeService)
             ;
 
-        IResourceBuilder<ProjectResource> identityService = builder.AddProject<Projects.IdentityService>("identityservice")
+        IResourceBuilder<DotnetProjectResource> identityService = builder.AddDotnetProject("identityservice", "../micro-services/IdentityService/IdentityService.csproj")
             .WithReference(identityConnectionStr)
             .WithReference(redisConnectionStr)
             .WithEnvironment(act => smtpConfig.ForEach(x => act.EnvironmentVariables.Add(x.Key, x.Value ?? "")))
@@ -189,7 +190,7 @@ public class Program
             .WaitFor(realtimeService)
             ;
 
-        IResourceBuilder<ProjectResource> helpdeskService = builder.AddProject<Projects.HelpdeskService>("helpdeskservice")
+        IResourceBuilder<DotnetProjectResource> helpdeskService = builder.AddDotnetProject("helpdeskservice", "../micro-services/HelpDeskService/HelpdeskService.csproj")
             .WithEnvironment(act => rabbitConfig.ForEach(x => act.EnvironmentVariables.Add(x.Key, x.Value ?? "")))
             .WithReference(builder.AddConnectionString($"HelpDeskConnection{_modePrefix}"))
             .WithReference(redisConnectionStr)
@@ -199,7 +200,7 @@ public class Program
             ;
 
         //
-        IResourceBuilder<ProjectResource> webService = builder.AddProject<Projects.BlankBlazorApp>("blankblazorapp")
+        IResourceBuilder<DotnetProjectResource> webService = builder.AddDotnetProject("blankblazorapp", "../BlankBlazorApp/BlankBlazorApp/BlankBlazorApp.csproj")
             .WithReference(realtimeService)
             .WaitFor(realtimeService)
 
@@ -256,7 +257,7 @@ public class Program
 #endif
         ;
 
-        IResourceBuilder<ProjectResource> storageService = builder.AddProject<Projects.StorageService>("storageservice")
+        IResourceBuilder<DotnetProjectResource> storageService = builder.AddDotnetProject("storageservice", "../micro-services/StorageService/StorageService.csproj")
             .WithReference(builder.AddConnectionString($"NlogsConnection{_modePrefix}"))
             .WithEnvironment(act => rabbitConfig.ForEach(x => act.EnvironmentVariables.Add(x.Key, x.Value ?? "")))
             .WithEnvironment(act => mongoConfig.ForEach(x => act.EnvironmentVariables.Add(x.Key, x.Value ?? "")))
@@ -266,7 +267,7 @@ public class Program
             .WaitFor(webService)
             ;
 
-        IResourceBuilder<ProjectResource> telegramBotService = builder.AddProject<Projects.TelegramBotService>("telegrambotpolling")
+        IResourceBuilder<DotnetProjectResource> telegramBotService = builder.AddDotnetProject("telegrambotpolling", "../micro-services/TelegramBotService/TelegramBotService.csproj")
             .WithEnvironment(act => rabbitConfig.ForEach(x => act.EnvironmentVariables.Add(x.Key, x.Value ?? "")))
             .WithEnvironment($"{BotConfiguration.Configuration}:{nameof(BotConfiguration.BotToken)}", builder.Configuration[$"{BotConfiguration.Configuration}:{nameof(BotConfiguration.BotToken)}"])
             .WithReference(builder.AddConnectionString($"TelegramBotConnection{_modePrefix}"))
@@ -275,7 +276,7 @@ public class Program
             .WaitFor(webService)
             ;
 
-        IResourceBuilder<ProjectResource> constructorService = builder.AddProject<Projects.ConstructorService>("constructorservice")
+        IResourceBuilder<DotnetProjectResource> constructorService = builder.AddDotnetProject("constructorservice", "../micro-services/ConstructorService/ConstructorService.csproj")
             .WithReference(builder.AddConnectionString($"ConstructorConnection{_modePrefix}"))
             .WithEnvironment(act => rabbitConfig.ForEach(x => act.EnvironmentVariables.Add(x.Key, x.Value ?? "")))
 
