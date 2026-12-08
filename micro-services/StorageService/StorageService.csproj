@@ -20,7 +20,7 @@
 	</PropertyGroup>
 
 	<ItemGroup>
-		<PackageReference Include="Magick.NET-Q16-AnyCPU" Version="15.1.1" />
+		<PackageReference Include="Magick.NET-Q16-AnyCPU" Version="15.1.2" />
 		<PackageReference Include="Microsoft.Extensions.Hosting" Version="10.*" />
 		<PackageReference Include="Microsoft.AspNetCore.Diagnostics.EntityFrameworkCore" Version="10.*" />
 		<PackageReference Include="Microsoft.Extensions.Options" Version="10.*" />
