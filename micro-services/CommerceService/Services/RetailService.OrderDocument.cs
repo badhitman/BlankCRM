@@ -193,6 +193,8 @@ public partial class RetailService : IRetailService
                 .Include(x => x.Nomenclature)
                 .ToListAsync(cancellationToken: token);
 
+            // Резервировать товар (вместо списания)
+            // По умолчанию позиции списываются для заказов, но можно изменить поведение так что бы наоборот - зачислялось (вставало в резерв)
             TResponseModel<bool?> res_WarehouseReserveForRetailOrder = await StorageTransmissionRepo
                 .ReadParameterAsync<bool?>(GlobalStaticCloudStorageMetadata.WarehouseReserveForRetailOrder, token);
 

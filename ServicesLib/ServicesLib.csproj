@@ -14,10 +14,13 @@
 		<PackageReference Include="NLog.Database" Version="6.2.2" />
 		<PackageReference Include="NLog.MailKit" Version="6.1.6" />
 		<PackageReference Include="NLog.Targets.Mail" Version="6.2.2" />
+		<PackageReference Include="OpenTelemetry.Extensions.Hosting" Version="1.21.0" />
+		<PackageReference Include="OpenTelemetry.Instrumentation.AspNetCore" Version="1.21.0" />
+		<PackageReference Include="OpenTelemetry.Instrumentation.Http" Version="1.21.0" />
 	</ItemGroup>
 
 	<ItemGroup>
-	  <ProjectReference Include="..\SharedLibStandard21\SharedLibStandard21.csproj" />
+	  <ProjectReference Include="..\RemoteCallLib\RabbitMQ\RabbitMQCallLib.csproj" />
 	</ItemGroup>
 
 </Project>

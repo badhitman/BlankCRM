@@ -3,9 +3,17 @@
 ////////////////////////////////////////////////
 
 using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Options;
 using NLog;
+using OpenTelemetry;
+using OpenTelemetry.Metrics;
+using OpenTelemetry.Trace;
+using RemoteCallLib;
 using SharedLib;
+using System.Diagnostics.Metrics;
 
 namespace ServicesLib;
 
@@ -79,5 +87,67 @@ public static partial class SystemExtensions
         confManager.AddEnvironmentVariables();
         confManager.AddCommandLine(args);
         return _modePrefix;
+    }
+
+    /// <inheritdoc/>
+    public static IServiceCollection InitBus(this IServiceCollection services, RealtimeMQTTClientConfigModel _confMQTT, string appName)
+    {
+        services.AddSingleton<RabbitMQ.Client.ConnectionFactory>(sp =>
+        {
+            IOptions<RabbitMQConfigModel> rabbitConf = sp.GetRequiredService<IOptions<RabbitMQConfigModel>>();
+            return new()
+            {
+                ClientProvidedName = rabbitConf.Value.ClientProvidedName,
+                HostName = rabbitConf.Value.HostName,
+                UserName = rabbitConf.Value.UserName,
+                Password = rabbitConf.Value.Password
+            };
+        });
+
+        services
+            .AddKeyedSingleton(nameof(RabbitClient), rabbitImplement)
+            .AddSingleton<IMQStandardClientExtRPC>(x => new ClientMQTT(x.GetRequiredService<RealtimeMQTTClientConfigModel>(), x.GetRequiredService<ILogger<ClientMQTT>>(), appName))
+       ;
+
+        return services;
+
+        IMQStandardClientRPC rabbitImplement(IServiceProvider provider, object? arg2)
+        {
+            return new RabbitClient(
+                provider.GetRequiredService<IOptions<RabbitMQConfigModel>>(),
+                provider.GetRequiredService<ILogger<RabbitClient>>(),
+                //provider.GetRequiredService<ITraceRabbitActionsServiceTransmission>(),
+                _confMQTT,
+                appName);
+        }
+    }
+
+    /// <inheritdoc/>
+    public static IServiceCollection OTelRegister(this IServiceCollection services, string appName, string[]? meterNames)
+    {
+        // Custom metrics for the application
+        Meter greeterMeter = new($"OTel.{appName}", "1.0.0");
+        OpenTelemetryBuilder otel = services.AddOpenTelemetry();
+
+        // Add Metrics for ASP.NET Core and our custom metrics and export via OTLP
+        otel.WithMetrics(metrics =>
+        {
+            // Metrics provider from OpenTelemetry
+            metrics.AddAspNetCoreInstrumentation();
+            //Our custom metrics
+            metrics.AddMeter(greeterMeter.Name);
+            if (meterNames is not null)
+                metrics.AddMeter(meterNames);
+        });
+
+        // Add Tracing for ASP.NET Core and our custom ActivitySource and export via OTLP
+        otel.WithTracing(tracing =>
+        {
+            tracing.AddAspNetCoreInstrumentation();
+            tracing.AddSource($"OTel.{appName}");
+            tracing.AddHttpClientInstrumentation();
+        });
+
+        return services;
     }
 }

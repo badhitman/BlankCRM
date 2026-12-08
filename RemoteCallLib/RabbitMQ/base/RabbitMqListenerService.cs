@@ -29,10 +29,10 @@ public class RabbitMqListenerService<TQueue, TRequest, TResponse>
     where TQueue : IResponseReceive<TRequest?, TResponse>
     where TResponse : new()
 {
+    readonly RabbitMQ.Client.ConnectionFactory factoryConnection;
     readonly ILogger<RabbitMqListenerService<TQueue, TRequest, TResponse>> LoggerRepo;
     readonly IResponseReceive<TRequest?, TResponse> receiveService;
-    readonly ITraceRabbitActionsServiceTransmission traceRepo;
-    readonly IConnection _connection;
+    IConnection? _connection;
     IChannel _channel = default!;
     IMQStandardClientExtRPC _mqttRepo;
     /// <summary>
@@ -56,18 +56,16 @@ public class RabbitMqListenerService<TQueue, TRequest, TResponse>
 
     /// <inheritdoc/>
     public RabbitMqListenerService(
+        RabbitMQ.Client.ConnectionFactory _factoryConnection,
         IServiceProvider servicesProvider,
-        IConnection connection,
         IMQStandardClientExtRPC mqttRepo,
-        ITraceRabbitActionsServiceTransmission _traceRepo,
         IOptions<RabbitMQConfigModel> _rabbitConf,
         ILogger<RabbitMqListenerService<TQueue, TRequest, TResponse>> loggerRepo)
     {
+        factoryConnection = _factoryConnection;
         _mqttRepo = mqttRepo;
         rabbitConf = _rabbitConf;
-        traceRepo = _traceRepo;
         LoggerRepo = loggerRepo;
-        _connection = connection;
 
         if (QueueListenerArguments is null)
         {
@@ -88,6 +86,14 @@ public class RabbitMqListenerService<TQueue, TRequest, TResponse>
     /// <inheritdoc/>
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
+        _connection ??= await factoryConnection.CreateConnectionAsync(stoppingToken);
+
+        if (!_connection.IsOpen)
+        {
+            await _connection.DisposeAsync();
+            _connection = await factoryConnection.CreateConnectionAsync(stoppingToken);
+        }
+
         _channel = await _connection.CreateChannelAsync(cancellationToken: stoppingToken);
 
         await _channel.QueueDeclareAsync(queue: QueueName, durable: true, exclusive: false, autoDelete: false, arguments: QueueListenerArguments!, cancellationToken: stoppingToken);
@@ -143,44 +149,10 @@ public class RabbitMqListenerService<TQueue, TRequest, TResponse>
                 {
                     await _channel.BasicAckAsync(ea.DeliveryTag, false, cancellationToken: stoppingToken);
                 }
-
-                //try
-                //{
-                //    if (ITraceRabbitActionsService.TracesRequiredQueues?.Any(x => QueueName.Equals(x)) == true)
-                //        await traceRepo.SaveActionAsync(new TraceRabbitActionRequestModel()
-                //        {
-                //            Sender = $"{GetType().Name}.{nameof(ExecuteAsync)}.{nameof(consumer.ReceivedAsync)}",
-                //            GuidSession = ea.BasicProperties.ReplyTo[^36..],
-                //            ReceiverName = QueueName,
-                //            PayloadBody = answer.Response,
-                //            UTCTimestampInitReceive = DateTime.UtcNow,
-                //        }, stoppingToken);
-                //}
-                //catch (Exception)
-                //{
-
-                //}
             }
             else
             {
                 await _channel.BasicAckAsync(ea.DeliveryTag, false, cancellationToken: stoppingToken);
-
-                //try
-                //{
-                //    if (ITraceRabbitActionsService.TracesRequiredQueues?.Any(x => QueueName.Equals(x)) == true)
-                //        await traceRepo.SaveActionAsync(new TraceRabbitActionRequestModel()
-                //        {
-                //            Sender = $"{nameof(_channel.BasicAckAsync)}: {GetType().Name}.{nameof(ExecuteAsync)}.{nameof(consumer.ReceivedAsync)}",
-                //            GuidSession = "~",
-                //            ReceiverName = QueueName,
-                //            PayloadBody = answer.Response,
-                //            UTCTimestampInitReceive = DateTime.UtcNow,
-                //        }, stoppingToken);
-                //}
-                //catch (Exception)
-                //{
-
-                //}
             }
 #else
                 try

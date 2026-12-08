@@ -26,7 +26,6 @@ public class RabbitClient : IMQStandardClientRPC
     readonly RabbitMQConfigModel RabbitConfigRepo;
     readonly ConnectionFactory factory;
     readonly ILogger<RabbitClient> loggerRepo;
-    readonly ITraceRabbitActionsServiceTransmission traceRepo;
     readonly MqttClientFactory mqttFactoryCLI = new();
     readonly RealtimeMQTTClientConfigModel MQConfigRepo;
     IConnection? _connection;
@@ -51,12 +50,10 @@ public class RabbitClient : IMQStandardClientRPC
     public RabbitClient(
         IOptions<RabbitMQConfigModel> rabbitConf,
         ILogger<RabbitClient> _loggerRepo,
-        ITraceRabbitActionsServiceTransmission _traceRepo,
         RealtimeMQTTClientConfigModel _MQConfigRepo,
         string appName)
     {
         MQConfigRepo = _MQConfigRepo;
-        traceRepo = _traceRepo;
         AppName = appName;
         loggerRepo = _loggerRepo;
         RabbitConfigRepo = rabbitConf.Value;
@@ -99,7 +96,9 @@ public class RabbitClient : IMQStandardClientRPC
     /// <inheritdoc/>
     public async Task<T?> MqRemoteCallAsync<T>(string queue, object? request = null, bool waitResponse = true, CancellationToken tokenOuter = default)
     {
-        queue = queue.Replace("\\", "/");
+        if (queue.Contains("\\"))
+            queue = queue.Replace("\\", "/");
+
         // Custom ActivitySource for the application
         ActivitySource greeterActivitySource = new($"OTel.{AppName}");
         // Create a new Activity scoped to the method
@@ -111,95 +110,20 @@ public class RabbitClient : IMQStandardClientRPC
         activity?.Start();
         string? correlationId = waitResponse ? Guid.NewGuid().ToString() : null;
 
-        //try
-        //{
-        //    if (ITraceRabbitActionsService.TracesRequiredQueues?.Any(x => queue.Equals(x)) == true)
-        //        await traceRepo.SaveActionAsync(new TraceRabbitActionRequestModel()
-        //        {
-        //            Sender = $"{GetType().Name}.{nameof(MqRemoteCallAsync)} /{nameof(waitResponse)}:{waitResponse}",
-        //            GuidSession = correlationId ?? "~",
-        //            ReceiverName = queue,
-        //            PayloadBody = request,
-        //            UTCTimestampInitReceive = DateTime.UtcNow,
-        //        }, tokenOuter);
-        //}
-        //catch
-        //{
-
-        //}
-
         string _replyQueueName = waitResponse ? $"{AppName}.{RabbitConfigRepo.QueueMqNamePrefixForResponse}{queue}_{correlationId}".Replace("\\", "/") : "";
         activity?.SetTag(nameof(_replyQueueName), _replyQueueName);
 
         string msg;
-        IMqttClient mqttClient = mqttFactoryCLI.CreateMqttClient();
-        IChannel? _channel = null;
 
         CancellationTokenSource cts = new();
-        AsyncEventingBasicConsumer consumer;
+
         TResponseMQModel<T?>? res_io = null;
         Stopwatch stopwatch = new();
         _connection ??= await factory.CreateConnectionAsync(cancellationToken: CancellationToken.None);
-        try
-        {
-            _channel = await _connection.CreateChannelAsync(cancellationToken: tokenOuter);
-            consumer = new(_channel);
-        }
-        catch (TaskCanceledException)
-        {
-            _channel?.Dispose();
 
-            //if (ITraceRabbitActionsService.TracesRequiredQueues?.Any(x => queue.Equals(x)) == true)
-            //    await traceRepo.SaveActionAsync(new TraceRabbitActionRequestModel()
-            //    {
-            //        Sender = $"{GetType().Name}.{nameof(MqRemoteCallAsync)} /{nameof(waitResponse)}:{waitResponse}",
-            //        GuidSession = correlationId ?? "~",
-            //        ReceiverName = nameof(TaskCanceledException),
-            //        PayloadBody = ex,
-            //        UTCTimestampInitReceive = DateTime.UtcNow,
-            //    }, tokenOuter);
-
-            return default;
-        }
-        catch (OperationCanceledException)
-        {
-            _channel?.Dispose();
-
-            //if (ITraceRabbitActionsService.TracesRequiredQueues?.Any(x => queue.Equals(x)) == true)
-            //    await traceRepo.SaveActionAsync(new TraceRabbitActionRequestModel()
-            //    {
-            //        Sender = $"{GetType().Name}.{nameof(MqRemoteCallAsync)} /{nameof(waitResponse)}:{waitResponse}",
-            //        GuidSession = correlationId ?? "~",
-            //        ReceiverName = nameof(OperationCanceledException),
-            //        PayloadBody = ex,
-            //        UTCTimestampInitReceive = DateTime.UtcNow,
-            //    }, tokenOuter);
-
-            return default;
-        }
-        catch (Exception ex)
-        {
-            loggerRepo.LogError(ex, null);
-
-            _channel?.Dispose();
-            //try
-            //{
-            //    if (ITraceRabbitActionsService.TracesRequiredQueues?.Any(x => queue.Equals(x)) == true)
-            //        await traceRepo.SaveActionAsync(new TraceRabbitActionRequestModel()
-            //        {
-            //            Sender = $"{GetType().Name}.{nameof(MqRemoteCallAsync)} /{nameof(waitResponse)}:{waitResponse}",
-            //            GuidSession = correlationId ?? "~",
-            //            ReceiverName = nameof(Exception),
-            //            PayloadBody = ex,
-            //            UTCTimestampInitReceive = DateTime.UtcNow,
-            //        }, tokenOuter);
-            //}
-            //catch
-            //{
-
-            //}
-            return default;
-        }
+        using IMqttClient mqttClient = mqttFactoryCLI.CreateMqttClient();
+        using IChannel _channel = await _connection.CreateChannelAsync(cancellationToken: tokenOuter);
+        AsyncEventingBasicConsumer consumer = new(_channel);
 
         async Task MessageReceivedEvent(MqttApplicationMessageReceivedEventArgs e)
         {
@@ -224,30 +148,12 @@ public class RabbitClient : IMQStandardClientRPC
             else
                 activity?.SetBaggage(nameof(content), $"[hide data]: `{Routes.PASSWORD_CONTROLLER_NAME}` - contains");
 
-            //try
-            //{
-            //    if (ITraceRabbitActionsService.TracesRequiredQueues?.Any(x => queue.Equals(x)) == true)
-            //        await traceRepo.SaveActionAsync(new TraceRabbitActionRequestModel()
-            //        {
-            //            Sender = $"{GetType().Name}.{nameof(MqRemoteCallAsync)}.{nameof(MessageReceivedEvent)}",
-            //            GuidSession = correlationId ?? "~",
-            //            ReceiverName = queue,
-            //            PayloadBody = content,
-            //            UTCTimestampInitReceive = DateTime.UtcNow,
-            //        }, tokenOuter);
-            //}
-            //catch
-            //{
-
-            //}
-
             if (res_io is not null)
                 countGreetings.Add(res_io.Duration().Milliseconds);
 
             stopwatch.Stop();
             cts.Cancel();
             cts.Dispose();
-            await mqttClient.DisconnectAsync(cancellationToken: CancellationToken.None);
         }
 
         CancellationToken token = cts.Token;
@@ -270,71 +176,16 @@ public class RabbitClient : IMQStandardClientRPC
         catch (TaskCanceledException ex)
         {
             loggerRepo.LogError(ex, null);
-            _channel.Dispose();
-            await mqttClient.DisconnectAsync(cancellationToken: CancellationToken.None);
-            //try
-            //{
-            //    if (ITraceRabbitActionsService.TracesRequiredQueues?.Any(x => queue.Equals(x)) == true)
-            //        await traceRepo.SaveActionAsync(new TraceRabbitActionRequestModel()
-            //        {
-            //            Sender = $"[{GetType().Name}]-[{nameof(TaskCanceledException)}]",
-            //            GuidSession = correlationId ?? "~",
-            //            ReceiverName = queue,
-            //            PayloadBody = ex,
-            //            UTCTimestampInitReceive = DateTime.UtcNow,
-            //        }, tokenOuter);
-            //}
-            //catch
-            //{
-
-            //}
             return default;
         }
         catch (OperationCanceledException ex)
         {
             loggerRepo.LogError(ex, null);
-            _channel.Dispose();
-            await mqttClient.DisconnectAsync(cancellationToken: CancellationToken.None);
-            //try
-            //{
-            //    if (ITraceRabbitActionsService.TracesRequiredQueues?.Any(x => queue.Equals(x)) == true)
-            //        await traceRepo.SaveActionAsync(new TraceRabbitActionRequestModel()
-            //        {
-            //            Sender = $"[{GetType().Name}]-[{nameof(OperationCanceledException)}]",
-            //            GuidSession = correlationId ?? "~",
-            //            ReceiverName = queue,
-            //            PayloadBody = ex,
-            //            UTCTimestampInitReceive = DateTime.UtcNow,
-            //        }, tokenOuter);
-            //}
-            //catch
-            //{
-
-            //}
-
             return default;
         }
         catch (Exception ex)
         {
             loggerRepo.LogError(ex, null);
-            await mqttClient.DisconnectAsync(cancellationToken: CancellationToken.None);
-            _channel.Dispose();
-            //try
-            //{
-            //    if (ITraceRabbitActionsService.TracesRequiredQueues?.Any(x => queue.Equals(x)) == true)
-            //        await traceRepo.SaveActionAsync(new TraceRabbitActionRequestModel()
-            //        {
-            //            Sender = $"[{GetType().Name}]-[{nameof(Exception)}]",
-            //            GuidSession = correlationId ?? "~",
-            //            ReceiverName = queue,
-            //            PayloadBody = ex,
-            //            UTCTimestampInitReceive = DateTime.UtcNow,
-            //        }, tokenOuter);
-            //}
-            //catch
-            //{
-
-            //}
             return default;
         }
 
@@ -347,8 +198,6 @@ public class RabbitClient : IMQStandardClientRPC
         catch (Exception ex)
         {
             loggerRepo.LogError(ex, $"Ошибка сериализации объекта [{request?.GetType().Name}]: {request}");
-            _channel.Dispose();
-            await mqttClient.DisconnectAsync(cancellationToken: CancellationToken.None);
             return default;
         }
 
@@ -368,70 +217,16 @@ public class RabbitClient : IMQStandardClientRPC
         }
         catch (TaskCanceledException)
         {
-            _channel.Dispose();
-            await mqttClient.DisconnectAsync(cancellationToken: CancellationToken.None);
-            //try
-            //{
-            //    if (ITraceRabbitActionsService.TracesRequiredQueues?.Any(x => queue.Equals(x)) == true)
-            //        await traceRepo.SaveActionAsync(new TraceRabbitActionRequestModel()
-            //        {
-            //            Sender = $"[{GetType().Name}]-[{nameof(TaskCanceledException)}]",
-            //            GuidSession = correlationId ?? "~",
-            //            ReceiverName = queue,
-            //            PayloadBody = ex,
-            //            UTCTimestampInitReceive = DateTime.UtcNow,
-            //        }, tokenOuter);
-            //}
-            //catch
-            //{
-
-            //}
             return default;
         }
         catch (OperationCanceledException ex)
         {
             loggerRepo.LogError(ex, null);
-            _channel.Dispose();
-            await mqttClient.DisconnectAsync(cancellationToken: CancellationToken.None);
-            //try
-            //{
-            //    if (ITraceRabbitActionsService.TracesRequiredQueues?.Any(x => queue.Equals(x)) == true)
-            //        await traceRepo.SaveActionAsync(new TraceRabbitActionRequestModel()
-            //        {
-            //            Sender = $"[{GetType().Name}]-[{nameof(OperationCanceledException)}]",
-            //            GuidSession = correlationId ?? "~",
-            //            ReceiverName = queue,
-            //            PayloadBody = ex,
-            //            UTCTimestampInitReceive = DateTime.UtcNow,
-            //        }, tokenOuter);
-            //}
-            //catch
-            //{
-
-            //}
             return default;
         }
         catch (Exception ex)
         {
             loggerRepo.LogError(ex, null);
-            _channel.Dispose();
-            await mqttClient.DisconnectAsync(cancellationToken: CancellationToken.None);
-            //try
-            //{
-            //    if (ITraceRabbitActionsService.TracesRequiredQueues?.Any(x => queue.Equals(x)) == true)
-            //        await traceRepo.SaveActionAsync(new TraceRabbitActionRequestModel()
-            //        {
-            //            Sender = $"[{GetType().Name}]-[{nameof(Exception)}]",
-            //            GuidSession = correlationId ?? "~",
-            //            ReceiverName = queue,
-            //            PayloadBody = ex,
-            //            UTCTimestampInitReceive = DateTime.UtcNow,
-            //        }, tokenOuter);
-            //}
-            //catch
-            //{
-
-            //}
             return default;
         }
 
@@ -443,25 +238,7 @@ public class RabbitClient : IMQStandardClientRPC
             {
                 await Task.Delay(RabbitConfigRepo.RemoteCallTimeoutMs, token);
 
-                //try
-                //{
-                //    if (ITraceRabbitActionsService.TracesRequiredQueues?.Any(x => queue.Equals(x)) == true)
-                //        await traceRepo.SaveActionAsync(new TraceRabbitActionRequestModel()
-                //        {
-                //            Sender = nameof(RabbitConfigRepo.RemoteCallTimeoutMs),
-                //            GuidSession = correlationId ?? "~",
-                //            ReceiverName = queue,
-                //            PayloadBody = res_io,
-                //            UTCTimestampInitReceive = DateTime.UtcNow,
-                //        }, tokenOuter);
-                //}
-                //catch
-                //{
-
-                //}
-
                 cts.Cancel();
-                await mqttClient.DisconnectAsync(cancellationToken: CancellationToken.None);
                 //cts.Dispose();
             }, token);
             try
@@ -471,70 +248,15 @@ public class RabbitClient : IMQStandardClientRPC
             catch (TaskCanceledException)
             {
                 loggerRepo.LogDebug($"response for {_replyQueueName}");
-                _channel.Dispose();
-                await mqttClient.DisconnectAsync(cancellationToken: CancellationToken.None);
-                //try
-                //{
-                //    if (ITraceRabbitActionsService.TracesRequiredQueues?.Any(x => queue.Equals(x)) == true)
-                //        await traceRepo.SaveActionAsync(new TraceRabbitActionRequestModel()
-                //        {
-                //            Sender = $"[{GetType().Name}]-[{nameof(TaskCanceledException)}]",
-                //            GuidSession = correlationId ?? "~",
-                //            ReceiverName = queue,
-                //            PayloadBody = ex,
-                //            UTCTimestampInitReceive = DateTime.UtcNow,
-                //        }, tokenOuter);
-                //}
-                //catch
-                //{
-
-                //}
             }
             catch (OperationCanceledException)
             {
                 //loggerRepo.LogDebug($"response for {_replyQueueName}");
-                //_channel.Dispose();
-                //await mqttClient.DisconnectAsync(cancellationToken: CancellationToken.None);
-                //try
-                //{
-                //    if (ITraceRabbitActionsService.TracesRequiredQueues?.Any(x => queue.Equals(x)) == true)
-                //        await traceRepo.SaveActionAsync(new TraceRabbitActionRequestModel()
-                //        {
-                //            Sender = $"[{GetType().Name}]-[{nameof(OperationCanceledException)}]",
-                //            GuidSession = correlationId ?? "~",
-                //            ReceiverName = queue,
-                //            PayloadBody = ex,
-                //            UTCTimestampInitReceive = DateTime.UtcNow,
-                //        }, tokenOuter);
-                //}
-                //catch
-                //{
-
-                //}
             }
             catch (Exception ex)
             {
                 loggerRepo.LogError(ex, null);
                 stopwatch.Stop();
-                _channel.Dispose();
-                await mqttClient.DisconnectAsync(cancellationToken: CancellationToken.None);
-                //try
-                //{
-                //    if (ITraceRabbitActionsService.TracesRequiredQueues?.Any(x => queue.Equals(x)) == true)
-                //        await traceRepo.SaveActionAsync(new TraceRabbitActionRequestModel()
-                //        {
-                //            Sender = $"[{GetType().Name}]-[{nameof(Exception)}]",
-                //            GuidSession = correlationId ?? "~",
-                //            ReceiverName = queue,
-                //            PayloadBody = ex,
-                //            UTCTimestampInitReceive = DateTime.UtcNow,
-                //        }, tokenOuter);
-                //}
-                //catch
-                //{
-
-                //}
-
                 return default;
             }
 
@@ -556,38 +278,10 @@ public class RabbitClient : IMQStandardClientRPC
         {
             msg = $"Response MQ/IO is null [{queue}] -> [{_replyQueueName}]: {stopwatch.Elapsed} > {TimeSpan.FromMilliseconds(RabbitConfigRepo.RemoteCallTimeoutMs)}";
             loggerRepo.LogError(msg);
-
-            //try
-            //{
-            //    if (ITraceRabbitActionsService.TracesRequiredQueues?.Any(x => queue.Equals(x)) == true)
-            //        await traceRepo.SaveActionAsync(new TraceRabbitActionRequestModel()
-            //        {
-            //            Sender = typeof(T).Name,
-            //            GuidSession = correlationId ?? "~",
-            //            ReceiverName = queue,
-            //            PayloadBody = res_io,
-            //            UTCTimestampInitReceive = DateTime.UtcNow,
-            //        }, tokenOuter);
-            //}
-            //catch
-            //{
-
-            //}
-
             return default;
         }
         else if (res_io is null)
             return default;
-
-        //if (ITraceRabbitActionsService.TracesRequiredQueues?.Any(x => queue.Equals(x)) == true)
-        //    await traceRepo.SaveActionAsync(new TraceRabbitActionRequestModel()
-        //    {
-        //        Sender = "Success",
-        //        GuidSession = correlationId ?? "~",
-        //        ReceiverName = queue,
-        //        PayloadBody = res_io,
-        //        UTCTimestampInitReceive = DateTime.UtcNow,
-        //    }, tokenOuter);
 
         return res_io.Response;
 
