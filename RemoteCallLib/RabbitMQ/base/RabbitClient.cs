@@ -120,9 +120,28 @@ public class RabbitClient : IMQStandardClientRPC
         TResponseMQModel<T?>? res_io = null;
         Stopwatch stopwatch = new();
         _connection ??= await factory.CreateConnectionAsync(cancellationToken: CancellationToken.None);
+        IChannel _channel;
+        try
+        {
+            _channel = await _connection.CreateChannelAsync(cancellationToken: tokenOuter);
+        }
+        catch (TaskCanceledException ex)
+        {
+            loggerRepo.LogError(ex, null);
+            return default;
+        }
+        catch (OperationCanceledException ex)
+        {
+            loggerRepo.LogError(ex, null);
+            return default;
+        }
+        catch (Exception ex)
+        {
+            loggerRepo.LogError(ex, null);
+            return default;
+        }
 
         using IMqttClient mqttClient = mqttFactoryCLI.CreateMqttClient();
-        using IChannel _channel = await _connection.CreateChannelAsync(cancellationToken: tokenOuter);
         AsyncEventingBasicConsumer consumer = new(_channel);
 
         async Task MessageReceivedEvent(MqttApplicationMessageReceivedEventArgs e)
@@ -176,16 +195,19 @@ public class RabbitClient : IMQStandardClientRPC
         catch (TaskCanceledException ex)
         {
             loggerRepo.LogError(ex, null);
+            await _channel.DisposeAsync();
             return default;
         }
         catch (OperationCanceledException ex)
         {
             loggerRepo.LogError(ex, null);
+            await _channel.DisposeAsync();
             return default;
         }
         catch (Exception ex)
         {
             loggerRepo.LogError(ex, null);
+            await _channel.DisposeAsync();
             return default;
         }
 
@@ -198,6 +220,7 @@ public class RabbitClient : IMQStandardClientRPC
         catch (Exception ex)
         {
             loggerRepo.LogError(ex, $"Ошибка сериализации объекта [{request?.GetType().Name}]: {request}");
+            await _channel.DisposeAsync();
             return default;
         }
 
@@ -217,16 +240,19 @@ public class RabbitClient : IMQStandardClientRPC
         }
         catch (TaskCanceledException)
         {
+            await _channel.DisposeAsync();
             return default;
         }
         catch (OperationCanceledException ex)
         {
             loggerRepo.LogError(ex, null);
+            await _channel.DisposeAsync();
             return default;
         }
         catch (Exception ex)
         {
             loggerRepo.LogError(ex, null);
+            await _channel.DisposeAsync();
             return default;
         }
 
@@ -259,6 +285,7 @@ public class RabbitClient : IMQStandardClientRPC
                 stopwatch.Stop();
                 return default;
             }
+            await _channel.DisposeAsync();
 
             if (stopwatch.IsRunning)
             {
