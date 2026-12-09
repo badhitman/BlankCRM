@@ -34,7 +34,7 @@ public partial class OrderStatusesTableComponent : BlazorBusyComponentBaseAuthMo
     List<OrderStatusRetailDocumentModelDB>? resElements;
 
     TableState? tState;
-    int TotalRowsCount;
+    int rowsNumsCount;
 
     MudTable<OrderStatusRetailDocumentModelDB>? tableRef;
     OrderStatusRetailDocumentModelDB? elementBeforeEdit;
@@ -252,7 +252,7 @@ public partial class OrderStatusesTableComponent : BlazorBusyComponentBaseAuthMo
         res = await RetailRepo.SelectOrderDocumentStatusesAsync(req, token);
         await SetBusyAsync(false, token);
         resElements = res.Response?.OrderByDescending(x => x.DateOperation).ThenByDescending(os => os.Id).ToList();
-        TotalRowsCount = res.TotalRowsCount;
+        rowsNumsCount = res.TotalRowsCount - tState.Page * tState.PageSize;
         return new TableData<OrderStatusRetailDocumentModelDB>() { TotalItems = res.TotalRowsCount, Items = resElements };
     }
 
@@ -261,6 +261,6 @@ public partial class OrderStatusesTableComponent : BlazorBusyComponentBaseAuthMo
         if (resElements is null || tState is null)
             return 0;
 
-        return tState.Page * tState.PageSize + resElements.IndexOf(row) + 1;
+        return rowsNumsCount--;
     }
 }
