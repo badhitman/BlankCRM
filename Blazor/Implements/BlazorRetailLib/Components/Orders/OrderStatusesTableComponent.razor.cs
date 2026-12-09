@@ -256,11 +256,11 @@ public partial class OrderStatusesTableComponent : BlazorBusyComponentBaseAuthMo
         return new TableData<OrderStatusRetailDocumentModelDB>() { TotalItems = res.TotalRowsCount, Items = resElements };
     }
 
-    int GetNum(OrderStatusRetailDocumentModelDB row)
+    string GetNum(OrderStatusRetailDocumentModelDB row)
     {
-        if (resElements is null || tState is null)
-            return 0;
+        if (resElements is null || tState is null || rowsNumsCount < 1)
+            return "";
 
-        return rowsNumsCount--;
+        return (rowsNumsCount--).ToString();
     }
 }
