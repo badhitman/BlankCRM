@@ -127,7 +127,7 @@ public partial class MessageOfIssueComponent : IssueWrapBaseModel
     }
 
     /// <inheritdoc/>
-    protected override async void OnInitialized()
+    protected override async Task OnInitializedAsync()
     {
         images_upload_url = $"{GlobalStaticConstants.TinyMCEditorUploadImage}{Routes.ISSUE_CONTROLLER_NAME}/{Routes.MESSAGE_CONTROLLER_NAME}-{Routes.IMAGE_ACTION_NAME}?{nameof(StorageMetadataModel.PrefixPropertyName)}={Message?.Id}&{nameof(StorageMetadataModel.OwnerPrimaryKey)}={Issue.Id}";
         editorConf = GlobalStaticConstants.TinyMCEditorConf(images_upload_url);

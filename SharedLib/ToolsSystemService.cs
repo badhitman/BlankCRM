@@ -52,7 +52,7 @@ public class ToolsSystemService : IServerToolsService
     {
         DirectoryInfo _di = new(remoteDirectory);
         if (!_di.Exists)
-            ResponseBaseModel.CreateError($"Папки {remoteDirectory} ({_di.FullName}) не существует");
+            return Task.FromResult(ResponseBaseModel.CreateError($"Папки {remoteDirectory} ({_di.FullName}) не существует"));
 
         return Task.FromResult(ResponseBaseModel.CreateSuccess("Папка существует на сервере"));
     }

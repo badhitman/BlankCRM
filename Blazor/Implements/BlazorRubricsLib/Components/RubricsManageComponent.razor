@@ -249,8 +249,9 @@ else if (InitialTreeItems.Count == 0)
     }
 
     /// <inheritdoc/>
-    protected override async void OnInitialized()
+    protected override async Task OnInitializedAsync()
     {
+        await base.OnInitializedAsync();
         List<RubricNestedModel> rubrics = await RequestRubrics();
         InitialTreeItems = [.. ConvertRubrics(rubrics).Select(x => new TreeItemDataRubricModel(x))];
         StateHasChanged();

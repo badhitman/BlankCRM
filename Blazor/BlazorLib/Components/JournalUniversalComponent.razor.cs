@@ -96,8 +96,10 @@ public partial class JournalUniversalComponent : BlazorBusyComponentBaseModel
     }
 
     /// <inheritdoc/>
-    protected override async void OnInitialized()
+    protected override async Task OnInitializedAsync()
     {
+        await base.OnInitializedAsync();
+
         if (string.IsNullOrWhiteSpace(DocumentNameOrIdType) && !ShowNavigation)
             throw new Exception();
 
