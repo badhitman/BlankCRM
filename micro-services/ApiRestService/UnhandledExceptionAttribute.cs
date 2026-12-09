@@ -19,7 +19,7 @@ public class UnhandledExceptionAttribute(ILogger<UnhandledExceptionAttribute> lo
     public override async Task OnExceptionAsync(ExceptionContext context)
     {
         logger.LogError(context.Exception, nameof(UnhandledExceptionAttribute));
-        context.Result ??= new OkObjectResult((ResponseBaseModel)context.Exception);
+        context.Result ??= new BadRequestObjectResult(ResponseBaseModel.CreateError(context.Exception.Message));
         context.ExceptionHandled = true;
         await base.OnExceptionAsync(context);
     }

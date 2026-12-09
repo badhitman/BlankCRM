@@ -28,7 +28,7 @@
 }
 else if (SelectedSyncDir is not null)
 {
-    <SyncManageComponent SyncDirectory="SelectedSyncDir" CloseCommand="CloseCommandAction" />
+    <SyncManageComponent SyncDirectory="SelectedSyncDir" CloseCommand="async () => await CloseCommandAction()" />
 }
 else
 {

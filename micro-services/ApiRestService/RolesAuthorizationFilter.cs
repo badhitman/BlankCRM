@@ -45,10 +45,10 @@ public class RolesAuthorizationFilter(IOptions<RestApiConfigBaseModel> _conf, Ex
 
         if (_http_context.Request.Headers.TryGetValue(_conf.Value!.TokenAccessHeaderName, out StringValues tok))
             return tok.FirstOrDefault() ?? string.Empty;
-
+#if DEBUG
         if (_http_context.Request.Query.Any(x => x.Key.Equals(_conf.Value!.TokenAccessHeaderName)))
             return _http_context.Request.Query[_conf.Value!.TokenAccessHeaderName]!;
-
+#endif
         return "";
     }
 }

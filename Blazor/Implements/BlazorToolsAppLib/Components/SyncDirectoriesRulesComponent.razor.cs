@@ -31,7 +31,7 @@ public partial class SyncDirectoriesRulesComponent : BlazorBusyComponentBaseMode
 
     SyncDirectoryModelDB? SelectedSyncDir { get; set; }
 
-    async void CloseCommandAction()
+    async Task CloseCommandAction()
     {
         SelectedSyncDir = null;
         await SetBusyAsync();

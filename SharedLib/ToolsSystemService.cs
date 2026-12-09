@@ -108,7 +108,7 @@ public class ToolsSystemService : IServerToolsService
         File.WriteAllBytes(_tmpFile, stream.ToArray());
         using (ZipArchive archive = ZipFile.OpenRead(_tmpFile))
         {
-            foreach (ZipArchiveEntry entry in archive.Entries)
+            foreach (ZipArchiveEntry entry in archive.Entries.Where(x => !x.FullName.StartsWith("..")))
             {
                 _file = new(Path.Combine(di.FullName, entry.FullName.Replace('/', Path.DirectorySeparatorChar).Replace('\\', Path.DirectorySeparatorChar)));
                 if (_file.Exists)
