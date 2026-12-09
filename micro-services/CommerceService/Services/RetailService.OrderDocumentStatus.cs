@@ -482,11 +482,11 @@ public partial class RetailService : IRetailService
             q = q.Where(x => x.Name.Contains(req.FindQuery));
 
         IQueryable<OrderStatusRetailDocumentModelDB>? pq = q
-            .OrderBy(x => x.DateOperation)
-            .ThenBy(os => os.Id)
+            .OrderByDescending(x => x.DateOperation)
+            .ThenByDescending(os => os.Id)
             .Skip(req.PageNum * req.PageSize)
             .Take(req.PageSize);
-
+        
         return new()
         {
             PageNum = req.PageNum,

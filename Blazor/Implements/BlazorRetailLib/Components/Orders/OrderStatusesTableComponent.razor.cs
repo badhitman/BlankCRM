@@ -261,6 +261,6 @@ public partial class OrderStatusesTableComponent : BlazorBusyComponentBaseAuthMo
         if (resElements is null || tState is null)
             return 0;
 
-        return tState.Page * tState.PageSize + resElements.IndexOf(row);
+        return tState.Page * tState.PageSize + resElements.IndexOf(row) + 1;
     }
 }

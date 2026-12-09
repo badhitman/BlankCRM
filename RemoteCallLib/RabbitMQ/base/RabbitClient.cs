@@ -96,7 +96,7 @@ public class RabbitClient : IMQStandardClientRPC
     /// <inheritdoc/>
     public async Task<T?> MqRemoteCallAsync<T>(string queue, object? request = null, bool waitResponse = true, CancellationToken tokenOuter = default)
     {
-        if (queue.Contains("\\"))
+        if (queue.Contains('\\'))
             queue = queue.Replace("\\", "/");
 
         // Custom ActivitySource for the application
