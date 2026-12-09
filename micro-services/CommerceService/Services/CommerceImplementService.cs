@@ -77,7 +77,7 @@ public partial class CommerceImplementService(
             await context.SaveChangesAsync(token);
 
             res.AddSuccess("Платёж добавлен");
-            res.Response = req.Payload.Id;
+            res.Response = payment_db.Id;
             return res;
         }
 

@@ -69,7 +69,7 @@ public class ToolsController(
     /// Загрузка порции файла
     /// </summary>
     [HttpPost($"/{Routes.API_CONTROLLER_NAME}/{Routes.TOOLS_CONTROLLER_NAME}/{Routes.PART_CONTROLLER_NAME}-{Routes.UPLOAD_ACTION_NAME}")]
-    public async Task<ResponseBaseModel> PartUpload(IFormFile uploadedFile, [FromQuery(Name = $"{Routes.SESSION_CONTROLLER_NAME}_{Routes.TOKEN_CONTROLLER_NAME}")] string sessionToken, [FromQuery(Name = $"{Routes.FILE_CONTROLLER_NAME}_{Routes.TOKEN_CONTROLLER_NAME}")] string fileToken)
+    public async Task<ResponseBaseModel> PartUpload(IFormFile uploadedFile, [FromQuery(Name = $"{Routes.SESSION_CONTROLLER_NAME}_{Routes.TOKEN_CONTROLLER_NAME}")] string sessionToken, [FromQuery(Name = $"{Routes.FILE_CONTROLLER_NAME}_{Routes.TOKEN_CONTROLLER_NAME}")] string fileToken, CancellationToken tokenOuter = default)
     {
         if (uploadedFile is null || uploadedFile.Length == 0)
             return ResponseBaseModel.CreateError($"Данные файла отсутствуют - {nameof(PartUpload)}");
@@ -80,14 +80,14 @@ public class ToolsController(
         sessionToken = Encoding.UTF8.GetString(Convert.FromBase64String(sessionToken));
         fileToken = Encoding.UTF8.GetString(Convert.FromBase64String(fileToken));
 
-        PartUploadSessionModel? sessionUploadPart = await memCache.GetObjectAsync<PartUploadSessionModel>(new MemCacheComplexKeyModel(sessionToken, PartUploadCacheSessionsPrefix));
+        PartUploadSessionModel? sessionUploadPart = await memCache.GetObjectAsync<PartUploadSessionModel>(new MemCacheComplexKeyModel(sessionToken, PartUploadCacheSessionsPrefix), tokenOuter);
 
         if (sessionUploadPart is null)
             return ResponseBaseModel.CreateError("Сессия не найдена");
 
         string _file_name = Path.Combine(sessionUploadPart.RemoteDirectory, uploadedFile.FileName.Replace('\\', Path.DirectorySeparatorChar).Replace('/', Path.DirectorySeparatorChar).Trim());
         using MemoryStream ms = new();
-        uploadedFile.OpenReadStream().CopyTo(ms);
+        await uploadedFile.OpenReadStream().CopyToAsync(ms, tokenOuter);
         FilePartMetadataModel currentPartMetadata = sessionUploadPart.FilePartsMetadata.First(x => x.PartFileId == fileToken);
 
         if (currentPartMetadata.PartFileSize != uploadedFile.Length)
@@ -96,11 +96,11 @@ public class ToolsController(
         if (sessionUploadPart.FilePartsMetadata.Count == 1)
         {
             await Task.WhenAll([
-                memCache.RemoveAsync(new MemCacheComplexKeyModel(fileToken, PartUploadCacheFilesMarkersPrefix)),
-                memCache.RemoveAsync(new MemCacheComplexKeyModel(fileToken, PartUploadCacheFilesDumpsPrefix)),
-                memCache.RemoveAsync(new MemCacheComplexKeyModel(sessionToken, PartUploadCacheSessionsPrefix))]);
+                memCache.RemoveAsync(new MemCacheComplexKeyModel(fileToken, PartUploadCacheFilesMarkersPrefix), tokenOuter),
+                memCache.RemoveAsync(new MemCacheComplexKeyModel(fileToken, PartUploadCacheFilesDumpsPrefix), tokenOuter),
+                memCache.RemoveAsync(new MemCacheComplexKeyModel(sessionToken, PartUploadCacheSessionsPrefix), tokenOuter)]);
 
-            return await toolsRepo.UpdateFileAsync(_file_name, sessionUploadPart.RemoteDirectory, ms.ToArray());
+            return await toolsRepo.UpdateFileAsync(_file_name, sessionUploadPart.RemoteDirectory, ms.ToArray(), tokenOuter);
         }
         else
         {
@@ -117,8 +117,8 @@ public class ToolsController(
             if (_countMarkers != 0)
             {
                 await Task.WhenAll([
-                    memCache.SetStringAsync(PartUploadCacheFilesMarkersPrefix, fileToken,DateTime.Now.ToString(), TimeSpan.FromSeconds(сonfigPartUploadSession.Value.PartUploadSessionTimeoutSeconds)),
-                    memCache.WriteBytesAsync(new MemCacheComplexKeyModel(fileToken,PartUploadCacheFilesDumpsPrefix), ms.ToArray(), TimeSpan.FromSeconds(сonfigPartUploadSession.Value.PartUploadSessionTimeoutSeconds))]);
+                    memCache.SetStringAsync(PartUploadCacheFilesMarkersPrefix, fileToken, DateTime.Now.ToString(), TimeSpan.FromSeconds(сonfigPartUploadSession.Value.PartUploadSessionTimeoutSeconds), tokenOuter),
+                    memCache.WriteBytesAsync(new MemCacheComplexKeyModel(fileToken,PartUploadCacheFilesDumpsPrefix), ms.ToArray(), TimeSpan.FromSeconds(сonfigPartUploadSession.Value.PartUploadSessionTimeoutSeconds), tokenOuter)]);
             }
             else
             {
@@ -159,16 +159,16 @@ public class ToolsController(
                     if (!response.Success())
                         break;
 
-                    await ms.WriteAsync(partBytes);
+                    await ms.WriteAsync(partBytes, tokenOuter);
                 }
                 if (!response.Success())
                     return response;
                 // 
                 await Task.WhenAll(partsFiles.Select(x => memCache.RemoveAsync(new MemCacheComplexKeyModel(x.PartFileId, PartUploadCacheFilesMarkersPrefix)))
-                    .Union([memCache.RemoveAsync(new MemCacheComplexKeyModel(sessionToken, PartUploadCacheSessionsPrefix))])
+                    .Union([memCache.RemoveAsync(new MemCacheComplexKeyModel(sessionToken, PartUploadCacheSessionsPrefix), tokenOuter)])
                     .Union(partsFiles.Select(x => memCache.RemoveAsync(new MemCacheComplexKeyModel(x.PartFileId, PartUploadCacheFilesDumpsPrefix)))));
 
-                return await toolsRepo.UpdateFileAsync(_file_name, sessionUploadPart.RemoteDirectory, ms.ToArray());
+                return await toolsRepo.UpdateFileAsync(_file_name, sessionUploadPart.RemoteDirectory, ms.ToArray(), tokenOuter);
             }
         }
 
@@ -228,7 +228,7 @@ public class ToolsController(
     /// Роль: <see cref="ExpressApiRolesEnum.SystemRoot"/>
     /// </remarks>
     [HttpPost($"/{Routes.API_CONTROLLER_NAME}/{Routes.TOOLS_CONTROLLER_NAME}/{Routes.FILE_CONTROLLER_NAME}-{Routes.UPDATE_ACTION_NAME}")]
-    public async Task<TResponseModel<string>> FileUpdateOrCreate(IFormFile uploadedFile, [FromQuery(Name = $"{Routes.REMOTE_CONTROLLER_NAME}_{Routes.DIRECTORY_CONTROLLER_NAME}")] string remoteDirectory)
+    public async Task<TResponseModel<string>> FileUpdateOrCreate(IFormFile uploadedFile, [FromQuery(Name = $"{Routes.REMOTE_CONTROLLER_NAME}_{Routes.DIRECTORY_CONTROLLER_NAME}")] string remoteDirectory, CancellationToken tokenOuter = default)
     {
         TResponseModel<string> response = new();
         remoteDirectory = Encoding.UTF8.GetString(Convert.FromBase64String(remoteDirectory));
@@ -242,9 +242,9 @@ public class ToolsController(
 
         string _file_name = Path.Combine(remoteDirectory, uploadedFile.FileName.Replace('\\', Path.DirectorySeparatorChar).Replace('/', Path.DirectorySeparatorChar).Trim());
         using MemoryStream ms = new();
-        uploadedFile.OpenReadStream().CopyTo(ms);
+        await uploadedFile.OpenReadStream().CopyToAsync(ms, tokenOuter);
 
-        return await toolsRepo.UpdateFileAsync(_file_name, remoteDirectory, ms.ToArray());
+        return await toolsRepo.UpdateFileAsync(_file_name, remoteDirectory, ms.ToArray(), tokenOuter);
     }
 
     /// <summary>

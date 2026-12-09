@@ -18,8 +18,9 @@ public class UnhandledExceptionAttribute(ILogger<UnhandledExceptionAttribute> lo
     /// </summary>
     public override async Task OnExceptionAsync(ExceptionContext context)
     {
-        logger.LogError(context.Exception, nameof(UnhandledExceptionAttribute));
-        context.Result ??= new BadRequestObjectResult(ResponseBaseModel.CreateError(context.Exception.Message));
+        string _guid = Guid.NewGuid().ToString();
+        logger.LogError(context.Exception, $"{nameof(UnhandledExceptionAttribute)} - {_guid}");
+        context.Result ??= new BadRequestObjectResult(ResponseBaseModel.CreateError($"Необработанная ошибка api сервера - {_guid}"));
         context.ExceptionHandled = true;
         await base.OnExceptionAsync(context);
     }

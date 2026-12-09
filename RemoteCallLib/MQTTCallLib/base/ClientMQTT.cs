@@ -108,7 +108,6 @@ public class ClientMQTT(RealtimeMQTTClientConfigModel mqConf, ILogger<ClientMQTT
             stopwatch.Start();
             try
             {
-                await mqttClient.ConnectAsync(GetMqttClientOptionsBuilder(queue, propertyValue), tokenOuter);
                 await mqttClient.SubscribeAsync(response_topic, cancellationToken: tokenOuter);
                 await mqttClient.PublishAsync(applicationMessage, tokenOuter);
             }

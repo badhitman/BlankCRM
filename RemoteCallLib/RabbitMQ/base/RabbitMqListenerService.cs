@@ -31,7 +31,7 @@ public class RabbitMqListenerService<TQueue, TRequest, TResponse>
 {
     readonly RabbitMQ.Client.ConnectionFactory factoryConnection;
     readonly ILogger<RabbitMqListenerService<TQueue, TRequest, TResponse>> LoggerRepo;
-    readonly IResponseReceive<TRequest?, TResponse> receiveService;
+    readonly IServiceProvider _servicesProvider;
     IConnection? _connection;
     IChannel _channel = default!;
     IMQStandardClientExtRPC _mqttRepo;
@@ -66,7 +66,7 @@ public class RabbitMqListenerService<TQueue, TRequest, TResponse>
         _mqttRepo = mqttRepo;
         rabbitConf = _rabbitConf;
         LoggerRepo = loggerRepo;
-
+        _servicesProvider = servicesProvider;
         if (QueueListenerArguments is null)
         {
             QueueListenerArguments = new() { { "x-queue-type", "quorum" } };
@@ -78,14 +78,14 @@ public class RabbitMqListenerService<TQueue, TRequest, TResponse>
                 QueueListenerArguments.Add("x-consumer-timeout", rabbitConf.Value.ListenerConsumerTimeout.Value);
         }
 
-        using IServiceScope scope = servicesProvider.CreateScope();
-        receiveService = scope.ServiceProvider.GetServices<IResponseReceive<TRequest?, TResponse>>().First(o => o.GetType() == QueueType);
         LoggerRepo.LogTrace($"factory: host:{rabbitConf.Value.HostName}; username:{rabbitConf.Value.UserName};");
     }
 
     /// <inheritdoc/>
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
+        using IServiceScope scope = _servicesProvider.CreateScope();
+        IResponseReceive<TRequest?, TResponse> receiveService = scope.ServiceProvider.GetServices<IResponseReceive<TRequest?, TResponse>>().First(o => o.GetType() == QueueType);
         _connection ??= await factoryConnection.CreateConnectionAsync(stoppingToken);
 
         if (!_connection.IsOpen)
@@ -183,6 +183,7 @@ public class RabbitMqListenerService<TQueue, TRequest, TResponse>
         };
         LoggerRepo.LogTrace($"BasicConsume QueueName:{QueueName};");
         await _channel.BasicConsumeAsync(QueueName, false, consumer, cancellationToken: stoppingToken);
+        answer = new() { StartedServer = DateTime.UtcNow, };
         // await _channel.DisposeAsync();
     }
 
