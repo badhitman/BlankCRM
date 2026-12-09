@@ -242,8 +242,11 @@ public partial class OrderStatusesTableComponent : BlazorBusyComponentBaseAuthMo
         {
             Payload = new()
             {
-                OrderDocumentId = Document.Id
-            }
+                OrderDocumentId = Document.Id,
+            },
+            PageNum = state.Page,
+            PageSize = state.PageSize,
+            SortingDirection = state.SortDirection.Convert(),
         };
         await SetBusyAsync(token: token);
         res = await RetailRepo.SelectOrderDocumentStatusesAsync(req, token);
@@ -258,6 +261,6 @@ public partial class OrderStatusesTableComponent : BlazorBusyComponentBaseAuthMo
         if (resElements is null || tState is null)
             return 0;
 
-        return TotalRowsCount - (tState.Page * tState.PageSize + resElements.IndexOf(row));
+        return tState.Page * tState.PageSize + resElements.IndexOf(row);
     }
 }
