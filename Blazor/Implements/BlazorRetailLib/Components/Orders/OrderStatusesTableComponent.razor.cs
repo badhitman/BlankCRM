@@ -34,6 +34,8 @@ public partial class OrderStatusesTableComponent : BlazorBusyComponentBaseAuthMo
     List<OrderStatusRetailDocumentModelDB>? resElements;
 
     TableState? tState;
+    int TotalRowsCount;
+
     MudTable<OrderStatusRetailDocumentModelDB>? tableRef;
     OrderStatusRetailDocumentModelDB? elementBeforeEdit;
 
@@ -210,6 +212,26 @@ public partial class OrderStatusesTableComponent : BlazorBusyComponentBaseAuthMo
         newStatus = null;
         createdDate = null;
         createdName = null;
+        await ReloadDocument();
+        await SetBusyAsync(false);
+    }
+
+    async Task ReloadDocument()
+    {
+        await SetBusyAsync();
+        if (Document.Id <= 0)
+            return;
+        TResponseModel<DocumentRetailModelDB[]> res = await RetailRepo.RetailDocumentsGetAsync(new()
+        {
+            Ids = [Document.Id],
+            IncludeDataExternal = true,
+        });
+
+        SnackBarRepo.ShowMessagesResponse(res.Messages);
+
+        if (res.Response is not null && res.Response.Length == 1)
+            Document.StatusDocument = res.Response.First().StatusDocument;
+
         await SetBusyAsync(false);
     }
 
@@ -227,6 +249,7 @@ public partial class OrderStatusesTableComponent : BlazorBusyComponentBaseAuthMo
         res = await RetailRepo.SelectOrderDocumentStatusesAsync(req, token);
         await SetBusyAsync(false, token);
         resElements = res.Response?.OrderByDescending(x => x.DateOperation).ThenByDescending(os => os.Id).ToList();
+        TotalRowsCount = res.TotalRowsCount;
         return new TableData<OrderStatusRetailDocumentModelDB>() { TotalItems = res.TotalRowsCount, Items = resElements };
     }
 
@@ -235,6 +258,6 @@ public partial class OrderStatusesTableComponent : BlazorBusyComponentBaseAuthMo
         if (resElements is null || tState is null)
             return 0;
 
-        return tState.Page * tState.PageSize + resElements.IndexOf(row) + 1;
+        return TotalRowsCount - (tState.Page * tState.PageSize + resElements.IndexOf(row));
     }
 }
