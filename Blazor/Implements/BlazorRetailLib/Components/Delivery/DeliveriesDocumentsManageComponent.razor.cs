@@ -250,8 +250,8 @@ public partial class DeliveriesDocumentsManageComponent : BlazorBusyComponentUse
             _storeStatuses.Add(null);
 
         await Task.WhenAll([
-                 Task.Run(async () => { await StorageRepo.SaveParameterAsync<DeliveryStatusesEnum?[]>([.. _storeStatuses], GlobalStaticCloudStorageMetadata.RetailDeliveriesJournalByStatusesFilters(CurrentUserSession.UserId), true, false); }),
-                 Task.Run(async () => { await StorageRepo.SaveParameterAsync<int[]>([.. _selectedTypes], GlobalStaticCloudStorageMetadata.RetailDeliveriesJournalByTypesFilters(CurrentUserSession.UserId), true, false); })
+                 StorageRepo.SaveParameterAsync<DeliveryStatusesEnum?[]>([.. _storeStatuses], GlobalStaticCloudStorageMetadata.RetailDeliveriesJournalByStatusesFilters(CurrentUserSession.UserId), true, false),
+                 StorageRepo.SaveParameterAsync<int[]>([.. _selectedTypes], GlobalStaticCloudStorageMetadata.RetailDeliveriesJournalByTypesFilters(CurrentUserSession.UserId), true, false)
             ]);
     }
 

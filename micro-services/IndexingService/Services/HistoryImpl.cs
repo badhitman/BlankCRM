@@ -15,7 +15,7 @@ namespace IndexingService;
 /// <summary>
 /// HistoryImpl
 /// </summary>
-public class HistoryImpl(IOptions<MongoConfigModel> mongoConf) : IHistoryIndexing
+public class HistoryImpl(IMongoDatabase mongoFs) : IHistoryIndexing
 {
     /// <inheritdoc/>
     public async Task<ResponseBaseModel> SaveHistoryForReceiverAsync(TraceReceiverRecord req, CancellationToken token = default)
@@ -49,7 +49,6 @@ public class HistoryImpl(IOptions<MongoConfigModel> mongoConf) : IHistoryIndexin
             req.ResponseBody = _rb;
         }
 
-        IMongoDatabase mongoFs = new MongoClient(mongoConf.Value.ToString()).GetDatabase($"{mongoConf.Value.BusHistorySystemName}{GlobalStaticConstantsTransmission.GetModePrefix}");
         IMongoCollection<HistoryReceive> traceReceiverRecords = mongoFs.GetCollection<HistoryReceive>(nameof(HistoryReceive));
 
         CreateIndexOptions indexOptions = new();
@@ -72,7 +71,6 @@ public class HistoryImpl(IOptions<MongoConfigModel> mongoConf) : IHistoryIndexin
     /// <inheritdoc/>
     public async Task<TPaginationResponseStandardModel<TraceReceiverRecord>> SelectHistoryBaseAsync(TPaginationRequestStandardModel<SelectHistoryReceivesRequestModel> req, CancellationToken token = default)
     {
-        IMongoDatabase mongoFs = new MongoClient(mongoConf.Value.ToString()).GetDatabase($"{mongoConf.Value.BusHistorySystemName}{GlobalStaticConstantsTransmission.GetModePrefix}");
         IMongoCollection<HistoryReceive> traceReceiverRecords = mongoFs.GetCollection<HistoryReceive>(nameof(HistoryReceive));
 
         IMongoQueryable<HistoryReceive> query = traceReceiverRecords
@@ -141,7 +139,6 @@ public class HistoryImpl(IOptions<MongoConfigModel> mongoConf) : IHistoryIndexin
                 }
             };
 
-        IMongoDatabase mongoFs = new MongoClient(mongoConf.Value.ToString()).GetDatabase($"{mongoConf.Value.BusHistorySystemName}{GlobalStaticConstantsTransmission.GetModePrefix}");
         IMongoCollection<BsonDocument> collection = mongoFs.GetCollection<BsonDocument>(nameof(HistoryReceive));
 
         FilterDefinitionBuilder<BsonDocument> filterBuilder = Builders<BsonDocument>.Filter;
@@ -252,7 +249,6 @@ public class HistoryImpl(IOptions<MongoConfigModel> mongoConf) : IHistoryIndexin
                 }
             };
 
-        IMongoDatabase mongoFs = new MongoClient(mongoConf.Value.ToString()).GetDatabase($"{mongoConf.Value.BusHistorySystemName}{GlobalStaticConstantsTransmission.GetModePrefix}");
         IMongoCollection<BsonDocument> collection = mongoFs.GetCollection<BsonDocument>(nameof(HistoryReceive));
 
         FilterDefinitionBuilder<BsonDocument> filterBuilder = Builders<BsonDocument>.Filter;
@@ -345,7 +341,6 @@ public class HistoryImpl(IOptions<MongoConfigModel> mongoConf) : IHistoryIndexin
                 }
             };
 
-        IMongoDatabase mongoFs = new MongoClient(mongoConf.Value.ToString()).GetDatabase($"{mongoConf.Value.BusHistorySystemName}{GlobalStaticConstantsTransmission.GetModePrefix}");
         IMongoCollection<BsonDocument> collection = mongoFs.GetCollection<BsonDocument>(nameof(HistoryReceive));
 
         FilterDefinitionBuilder<BsonDocument> filterBuilder = Builders<BsonDocument>.Filter;
@@ -423,7 +418,6 @@ public class HistoryImpl(IOptions<MongoConfigModel> mongoConf) : IHistoryIndexin
                 }
             };
 
-        IMongoDatabase mongoFs = new MongoClient(mongoConf.Value.ToString()).GetDatabase($"{mongoConf.Value.BusHistorySystemName}{GlobalStaticConstantsTransmission.GetModePrefix}");
         IMongoCollection<BsonDocument> collection = mongoFs.GetCollection<BsonDocument>(nameof(HistoryReceive));
 
         FilterDefinitionBuilder<BsonDocument> filterBuilder = Builders<BsonDocument>.Filter;

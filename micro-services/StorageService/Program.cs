@@ -75,7 +75,12 @@ public class Program
                 opt.ConfigureWarnings(w => w.Ignore(Microsoft.EntityFrameworkCore.Diagnostics.RelationalEventId.PendingModelChangesWarning));
 #endif
             });
-        
+
+        MongoConfigModel _mongoConf = builder.Configuration.GetSection(MongoConfigModel.Configuration).Get<MongoConfigModel>()!;
+        builder.Services
+            .AddSingleton(sp => new MongoClient(_mongoConf.ToString()).GetDatabase($"{_mongoConf.BusHistorySystemName}{GlobalStaticConstantsTransmission.GetModePrefix}") as IMongoDatabase);
+        ;
+
         builder.Services
             .AddScoped<IParametersStorage, ParametersStorage>()
             .AddScoped<IFilesStorage, StorageFilesImpl>()

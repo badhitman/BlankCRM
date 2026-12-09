@@ -25,7 +25,7 @@ namespace StorageService;
 /// </summary>
 public class StorageFilesImpl(
     IDbContextFactory<StorageContext> cloudParametersDbFactory,
-    IOptions<MongoConfigModel> mongoConf,
+    IMongoDatabase mongoFs,
     IIdentityTransmission identityRepo,
     ICommerceTransmission commRepo,
     IHelpdeskTransmission HelpDeskRepo,
@@ -246,7 +246,6 @@ public class StorageFilesImpl(
         }
 
         using MemoryStream stream = new();
-        IMongoDatabase mongoFs = new MongoClient(mongoConf.Value.ToString()).GetDatabase($"{mongoConf.Value.FilesSystemName}{GlobalStaticConstantsTransmission.GetModePrefix}");
         GridFSBucket gridFS = new(mongoFs);
 
         try
@@ -342,7 +341,6 @@ public class StorageFilesImpl(
         }
 
         req.Payload.FileName ??= "";
-        IMongoDatabase mongoFs = new MongoClient(mongoConf.Value.ToString()).GetDatabase($"{mongoConf.Value.FilesSystemName}{GlobalStaticConstantsTransmission.GetModePrefix}");
         GridFSBucket gridFS = new(mongoFs);
         Regex rx = new(@"\s+", RegexOptions.Compiled);
         string _file_name = rx.Replace(req.Payload.FileName.Trim(), " ");
@@ -487,7 +485,7 @@ public class StorageFilesImpl(
             }
         }
         await transaction.CommitAsync(token);
-        
+
         return res;
     }
 }

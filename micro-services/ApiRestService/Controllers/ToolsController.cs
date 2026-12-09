@@ -117,8 +117,8 @@ public class ToolsController(
             if (_countMarkers != 0)
             {
                 await Task.WhenAll([
-                    Task.Run(async () => { await memCache.SetStringAsync(PartUploadCacheFilesMarkersPrefix, fileToken,DateTime.Now.ToString(), TimeSpan.FromSeconds(сonfigPartUploadSession.Value.PartUploadSessionTimeoutSeconds)); }),
-                    Task.Run(async () => { await memCache.WriteBytesAsync(new MemCacheComplexKeyModel(fileToken,PartUploadCacheFilesDumpsPrefix), ms.ToArray(), TimeSpan.FromSeconds(сonfigPartUploadSession.Value.PartUploadSessionTimeoutSeconds)); })]);
+                    memCache.SetStringAsync(PartUploadCacheFilesMarkersPrefix, fileToken,DateTime.Now.ToString(), TimeSpan.FromSeconds(сonfigPartUploadSession.Value.PartUploadSessionTimeoutSeconds)),
+                    memCache.WriteBytesAsync(new MemCacheComplexKeyModel(fileToken,PartUploadCacheFilesDumpsPrefix), ms.ToArray(), TimeSpan.FromSeconds(сonfigPartUploadSession.Value.PartUploadSessionTimeoutSeconds))]);
             }
             else
             {

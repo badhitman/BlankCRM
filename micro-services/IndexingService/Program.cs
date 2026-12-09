@@ -2,21 +2,17 @@
 // © https://github.com/badhitman - @FakeGov
 ////////////////////////////////////////////////
 
-using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Options;
-using System.Diagnostics.Metrics;
-using NLog.Extensions.Logging;
-using OpenTelemetry.Metrics;
-using OpenTelemetry.Trace;
+using DbcLib;
 using FileIndexingService;
+using Microsoft.EntityFrameworkCore;
+using MongoDB.Driver;
 using Newtonsoft.Json;
-using OpenTelemetry;
+using NLog;
+using NLog.Extensions.Logging;
 using RemoteCallLib;
 using ServicesLib;
-using System.Text;
 using SharedLib;
-using DbcLib;
-using NLog;
+using System.Text;
 
 namespace IndexingService;
 
@@ -31,6 +27,7 @@ public class Program
     public static async Task Main(string[] args)
     {
         RealtimeMQTTClientConfigModel _confMQTT = RealtimeMQTTClientConfigModel.BuildEmpty();
+
         Console.OutputEncoding = Encoding.UTF8;
         HostApplicationBuilder builder = Host.CreateApplicationBuilder(args);
         Logger logger = LogManager.Setup().LoadConfigurationFromFile().GetCurrentClassLogger();
@@ -53,12 +50,16 @@ public class Program
         logger.Warn($"mqtt config: {JsonConvert.SerializeObject(_confMQTT)}");
         builder.Services.AddSingleton(sp => _confMQTT);
 
+        MongoConfigModel _mongoConf = builder.Configuration.GetSection(MongoConfigModel.Configuration).Get<MongoConfigModel>()!;
+        builder.Services
+            .AddSingleton(sp => new MongoClient(_mongoConf.ToString()).GetDatabase($"{_mongoConf.BusHistorySystemName}{GlobalStaticConstantsTransmission.GetModePrefix}") as IMongoDatabase);
+        ;
+
         builder.Services
             .AddScoped<IIndexingServive, IndexingServiceImpl>()
             .AddScoped<IHistoryIndexing, HistoryImpl>()
             .AddScoped<ITraceRabbitActionsService, TraceRabbitActionsService>()
-            ;
-
+        ;
 
         builder.Services
             .Configure<RabbitMQConfigModel>(builder.Configuration.GetSection(RabbitMQConfigModel.Configuration))
@@ -66,7 +67,9 @@ public class Program
             ;
 
         builder.Services.AddMemoryCache();
-
+        /*
+         ;
+         */
         string connectionStorage = builder.Configuration.GetConnectionString($"IndexingServiceConnection{_modePrefix}") ?? throw new InvalidOperationException($"Connection string 'IndexingServiceConnection{_modePrefix}' not found.");
         builder.Services.AddDbContextFactory<IndexingServiceContext>(opt =>
             opt.UseNpgsql(connectionStorage));

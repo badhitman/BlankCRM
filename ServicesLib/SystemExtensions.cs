@@ -83,7 +83,6 @@ public static partial class SystemExtensions
         if (!string.IsNullOrWhiteSpace(_modePrefix))
             confManager.ReadSecrets($"secrets{prefixSecrets}{_modePrefix}");
 
-
         confManager.AddEnvironmentVariables();
         confManager.AddCommandLine(args);
         return _modePrefix;
