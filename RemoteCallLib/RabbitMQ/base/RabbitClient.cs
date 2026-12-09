@@ -182,13 +182,13 @@ public class RabbitClient : IMQStandardClientRPC
         {
             await _channel!.QueueDeclareAsync(queue: queue, durable: true, exclusive: false, autoDelete: false, arguments: ListenerQueueArguments!, cancellationToken: tokenOuter);
         }
-        catch (TaskCanceledException ex)
+        catch (TaskCanceledException)
         {
             //loggerRepo.LogError(ex, null);
             await _channel.DisposeAsync();
             return default;
         }
-        catch (OperationCanceledException ex)
+        catch (OperationCanceledException)
         {
             //loggerRepo.LogError(ex, null);
             await _channel.DisposeAsync();

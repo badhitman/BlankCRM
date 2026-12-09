@@ -96,9 +96,9 @@ public class ToolsController(
         if (sessionUploadPart.FilePartsMetadata.Count == 1)
         {
             await Task.WhenAll([
-                Task.Run(async () => { await memCache.RemoveAsync(new MemCacheComplexKeyModel(fileToken, PartUploadCacheFilesMarkersPrefix)); }),
-                Task.Run(async () => { await memCache.RemoveAsync(new MemCacheComplexKeyModel(fileToken, PartUploadCacheFilesDumpsPrefix)); }),
-                Task.Run(async () => { await memCache.RemoveAsync(new MemCacheComplexKeyModel(sessionToken, PartUploadCacheSessionsPrefix)); })]);
+                memCache.RemoveAsync(new MemCacheComplexKeyModel(fileToken, PartUploadCacheFilesMarkersPrefix)),
+                memCache.RemoveAsync(new MemCacheComplexKeyModel(fileToken, PartUploadCacheFilesDumpsPrefix)),
+                memCache.RemoveAsync(new MemCacheComplexKeyModel(sessionToken, PartUploadCacheSessionsPrefix))]);
 
             return await toolsRepo.UpdateFileAsync(_file_name, sessionUploadPart.RemoteDirectory, ms.ToArray());
         }
@@ -164,9 +164,9 @@ public class ToolsController(
                 if (!response.Success())
                     return response;
                 // 
-                await Task.WhenAll(partsFiles.Select(x => Task.Run(async () => { await memCache.RemoveAsync(new MemCacheComplexKeyModel(x.PartFileId, PartUploadCacheFilesMarkersPrefix)); }))
-                    .Union([Task.Run(async () => { await memCache.RemoveAsync(new MemCacheComplexKeyModel(sessionToken, PartUploadCacheSessionsPrefix)); })])
-                    .Union(partsFiles.Select(x => Task.Run(async () => { await memCache.RemoveAsync(new MemCacheComplexKeyModel(x.PartFileId, PartUploadCacheFilesDumpsPrefix)); }))));
+                await Task.WhenAll(partsFiles.Select(x => memCache.RemoveAsync(new MemCacheComplexKeyModel(x.PartFileId, PartUploadCacheFilesMarkersPrefix)))
+                    .Union([memCache.RemoveAsync(new MemCacheComplexKeyModel(sessionToken, PartUploadCacheSessionsPrefix))])
+                    .Union(partsFiles.Select(x => memCache.RemoveAsync(new MemCacheComplexKeyModel(x.PartFileId, PartUploadCacheFilesDumpsPrefix)))));
 
                 return await toolsRepo.UpdateFileAsync(_file_name, sessionUploadPart.RemoteDirectory, ms.ToArray());
             }
