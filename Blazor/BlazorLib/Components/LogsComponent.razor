@@ -145,7 +145,7 @@
         </MudTd>
         <MudTd DataLabel="RecordTime" Class="@_classLevel">
             <div class="hstack">
-                @dc.ToString("d", GlobalStaticConstants.RU)
+                @dc.GetCustomTime().ToString("d", GlobalStaticConstants.RU)
                 <div>
                     <div class="vstack">
                         <sup class="me-1">@dc.ToString("t", GlobalStaticConstants.RU)</sup>
