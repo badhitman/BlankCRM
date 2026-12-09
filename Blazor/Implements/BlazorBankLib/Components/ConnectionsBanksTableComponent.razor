@@ -29,7 +29,7 @@
           ServerData=ServerReload @ref=table
           EditTrigger=TableEditTrigger.EditButton
           RowEditPreview=BackupItem
-          RowEditCommit="ItemHasBeenCommitted"
+          RowEditCommit="async (req) => await ItemHasBeenCommitted(req)"
           RowEditCancel=ResetItemToOriginalValues>
     <ToolBarContent>
         <MudText Typo="Typo.h6">Connections for banks</MudText>

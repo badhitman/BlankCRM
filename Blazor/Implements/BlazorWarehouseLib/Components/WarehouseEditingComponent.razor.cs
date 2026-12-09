@@ -72,7 +72,7 @@ public partial class WarehouseEditingComponent : OffersTableBaseComponent
     }
 
     /// <inheritdoc/>
-    protected override async void RowEditCommitHandler(object element)
+    protected override async Task RowEditCommitHandler(object element)
     {
         if (element is RowOfWarehouseDocumentModelDB _el)
         {
@@ -89,7 +89,7 @@ public partial class WarehouseEditingComponent : OffersTableBaseComponent
             SnackBarRepo.ShowMessagesResponse(res.Messages);
         }
         await ReadDocument();
-        base.RowEditCommitHandler(element);
+        await base.RowEditCommitHandler(element);
         _mudQuantityRef = null;
     }
 
@@ -165,7 +165,7 @@ public partial class WarehouseEditingComponent : OffersTableBaseComponent
     }
 
     /// <inheritdoc/>
-    protected override async void AddingOfferAction(OfferActionModel off)
+    protected override async Task AddingOfferAction(OfferActionModel off)
     {
         if (CurrentUserSession is null)
         {
@@ -237,7 +237,7 @@ public partial class WarehouseEditingComponent : OffersTableBaseComponent
     }
 
     /// <inheritdoc/>
-    protected override async void DeleteRow(int offerId, bool forceDelete = false)
+    protected override async Task DeleteRow(int offerId, bool forceDelete = false)
     {
         CurrentDocument.Rows ??= [];
         RowOfWarehouseDocumentModelDB? currentRow = CurrentDocument.Rows.FirstOrDefault(x => x.OfferId == offerId);

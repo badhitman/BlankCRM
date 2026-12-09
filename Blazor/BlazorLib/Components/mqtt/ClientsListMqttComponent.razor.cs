@@ -45,18 +45,18 @@ public partial class ClientsListMqttComponent : BlazorBusyComponentBaseAuthModel
     protected override async Task OnInitializedAsync()
     {
         await base.OnInitializedAsync();
-        await ConnectionCloseWebChatRepo.RegisterAction(Path.Combine(GlobalStaticConstantsTransmission.TransmissionQueues.ConnectionCloseWebChatNotifyReceive, "#"), ConnectionCloseWebChatHandler, LayoutContainerId, CurrentUserSessionBytes, isMute: true);
-        await ConnectionOpenWebChatRepo.RegisterAction(Path.Combine(GlobalStaticConstantsTransmission.TransmissionQueues.ConnectionOpenWebChatNotifyReceive, "#"), ConnectionOpenWebChatHandler, LayoutContainerId, CurrentUserSessionBytes, isMute: true);
+        await ConnectionCloseWebChatRepo.RegisterAction(Path.Combine(GlobalStaticConstantsTransmission.TransmissionQueues.ConnectionCloseWebChatNotifyReceive, "#"), async (req) => await ConnectionCloseWebChatHandler(req), LayoutContainerId, CurrentUserSessionBytes, isMute: true);
+        await ConnectionOpenWebChatRepo.RegisterAction(Path.Combine(GlobalStaticConstantsTransmission.TransmissionQueues.ConnectionOpenWebChatNotifyReceive, "#"), async (req) => await ConnectionOpenWebChatHandler(req), LayoutContainerId, CurrentUserSessionBytes, isMute: true);
         await Reload();
     }
 
-    async void ConnectionCloseWebChatHandler(ConnectionCloseWebChatEventModel model)
+    async Task ConnectionCloseWebChatHandler(ConnectionCloseWebChatEventModel model)
     {
         await Reload();
         await InvokeAsync(StateHasChanged);
     }
 
-    async void ConnectionOpenWebChatHandler(ConnectionOpenWebChatEventModel model)
+    async Task ConnectionOpenWebChatHandler(ConnectionOpenWebChatEventModel model)
     {
         await Reload();
         await InvokeAsync(StateHasChanged);

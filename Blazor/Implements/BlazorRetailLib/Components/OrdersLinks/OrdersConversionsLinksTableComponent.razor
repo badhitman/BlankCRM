@@ -1,8 +1,6 @@
 ﻿@inherits OrderLinkBaseComponent<ConversionOrderRetailLinkModelDB>
 
 @using BlazorRetailLib.Components.Conversions
-@using BlazorRetailLib.Components.Delivery
-@using BlazorRetailLib.Components.Payments
 @using MudBlazor
 
 <MudTable @ref=tableRef
@@ -12,7 +10,7 @@
           EditTrigger="TableEditTrigger.EditButton"
           CanCancelEdit Dense Hover
           RowEditPreview="BackupItem"
-          RowEditCommit="ItemHasBeenCommitted"
+          RowEditCommit="async req => await ItemHasBeenCommitted(req)"
           RowEditCancel="ResetItemToOriginalValues">
     <ToolBarContent>
         <MudSpacer />
@@ -157,7 +155,7 @@
     </TitleContent>
     <DialogContent>
         <CascadingValue Name="ClientId" Value="ClientId">
-            <ConversionsTableManageComponent RowClickEventHandler="SelectConversionRowAction" ExcludeOrder="OrderParent" />
+            <ConversionsTableManageComponent RowClickEventHandler="async req => await SelectConversionRowAction(req)" ExcludeOrder="OrderParent" />
         </CascadingValue>
     </DialogContent>
 </MudDialog>
@@ -169,7 +167,7 @@
     </TitleContent>
     <DialogContent>
         <CascadingValue Name="ClientId" Value="ClientId">
-            <RetailOrdersListComponent RowClickEventHandler="SelectOrderRowAction" ExcludePaymentId="ConversionId" />
+            <RetailOrdersListComponent RowClickEventHandler="async req => await SelectOrderRowAction(req)" ExcludePaymentId="ConversionId" />
         </CascadingValue>
     </DialogContent>
 </MudDialog>

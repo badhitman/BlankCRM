@@ -24,7 +24,7 @@ public partial class ExeCommandsComponent : BlazorBusyComponentBaseModel
 
     private ExeCommandModelDB newCommand = default!;
 
-    async void ReloadCommands()
+    async Task ReloadCommands()
     {
         await SetBusyAsync();
         ExeCommands = await AppManagerRepo.GetExeCommandsForConfigAsync(ApiConnect.Id);
@@ -36,7 +36,7 @@ public partial class ExeCommandsComponent : BlazorBusyComponentBaseModel
     {
         await base.OnInitializedAsync();
         newCommand = ExeCommandModelDB.BuildEmpty(ApiConnect.Id);
-        ReloadCommands();
+        await ReloadCommands();
     }
 
     async Task AddNewCommand()
@@ -45,10 +45,10 @@ public partial class ExeCommandsComponent : BlazorBusyComponentBaseModel
         await SetBusyAsync();
         ResponseBaseModel res = await AppManagerRepo.UpdateOrCreateExeCommandAsync(newCommand);
         SnackBarRepo.ShowMessagesResponse(res.Messages);
-        
-        if(res.Success())
+
+        if (res.Success())
             newCommand = ExeCommandModelDB.BuildEmpty(ApiConnect.Id);
 
-        ReloadCommands();
+        await ReloadCommands();
     }
 }

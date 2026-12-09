@@ -63,7 +63,7 @@
                         </MudCardContent>
                         <MudCardActions>
                             <MudButton Disabled="!CanSave" OnClick="SaveOffice" Variant="Variant.Text" Color="Color.Success">Сохранить</MudButton>
-                            <MudButton Disabled="!CanSave" OnClick="ResetEdit" Variant="Variant.Text" Color="Color.Primary">Отмена</MudButton>
+                            <MudButton Disabled="!CanSave" OnClick="async () => await ResetEdit()" Variant="Variant.Text" Color="Color.Primary">Отмена</MudButton>
                         </MudCardActions>
                     </MudCard>
                 }

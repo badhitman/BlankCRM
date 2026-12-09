@@ -12,7 +12,7 @@ public partial class TakePhotoPage : ComponentBase, IAsyncDisposable
     IJSRuntime _jsRuntime { get; set; } = default!;
 
 
-    private IJSObjectReference? module;
+    IJSObjectReference? module;
 
     /// <inheritdoc/>
     protected async override Task OnAfterRenderAsync(bool firstRender)
@@ -24,7 +24,7 @@ public partial class TakePhotoPage : ComponentBase, IAsyncDisposable
         }
     }
 
-    private async void IncrementCount()
+    async Task IncrementCount()
     {
         FileResult? photo = null;
         if (DeviceInfo.Current.Platform == DevicePlatform.Android || DeviceInfo.Current.Platform == DevicePlatform.iOS)

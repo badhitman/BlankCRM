@@ -45,7 +45,7 @@ public partial class ConnectionsBanksTableComponent : BlazorBusyComponentBaseAut
             elementBeforeEdit = GlobalTools.CreateDeepCopy(_re);
     }
 
-    async void ItemHasBeenCommitted(object element)
+    async Task ItemHasBeenCommitted(object element)
     {
         if (element is BankConnectionModelDB _re)
         {

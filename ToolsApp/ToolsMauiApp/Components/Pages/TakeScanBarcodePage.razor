@@ -74,7 +74,7 @@
     /// <summary>
     /// Called when the scanner starts.
     /// </summary>
-    private async void OnScanStarted()
+    private async Task OnScanStarted()
     {
         await Task.Delay(500); // let camera element in dom get created
         isScannerStarted = true;

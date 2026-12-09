@@ -147,7 +147,7 @@ public partial class DialogWebChatCardComponent : BlazorBusyComponentUsersCached
         await SetBusyAsync(false);
     }
 
-    async void SelectUserHandler(UserInfoModel? selected)
+    async Task SelectUserHandler(UserInfoModel? selected)
     {
         if (dialogEdit is null)
             return;
@@ -199,7 +199,7 @@ public partial class DialogWebChatCardComponent : BlazorBusyComponentUsersCached
         UsersCache.Add(CurrentUserSession);
         await ReloadDialog();
     }
-    async void OnLoadStatusAction()
+    async Task OnLoadStatusAction()
     {
         await InvokeAsync(StateHasChanged);
     }

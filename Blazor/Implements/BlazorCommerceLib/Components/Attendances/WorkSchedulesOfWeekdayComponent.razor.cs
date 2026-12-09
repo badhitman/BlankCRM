@@ -36,7 +36,7 @@ public partial class WorkSchedulesOfWeekdayComponent : BlazorBusyComponentBaseMo
 
     int TotalElementsCount;
 
-    async void AddingWorkScheduleAction(WeeklyScheduleModelDB? sender)
+    async Task AddingWorkScheduleAction(WeeklyScheduleModelDB? sender)
     {
         await LoadData(0, OfferCurrent);
     }
@@ -66,7 +66,7 @@ public partial class WorkSchedulesOfWeekdayComponent : BlazorBusyComponentBaseMo
             req.Payload.OfferFilter = [OfferCurrent.Id];
 
         TPaginationResponseStandardModel<WeeklyScheduleModelDB> res = await CommerceRepo.WeeklySchedulesSelectAsync(req);
-        
+
         if (res.Response is not null)
         {
             TotalElementsCount = res.TotalRowsCount;

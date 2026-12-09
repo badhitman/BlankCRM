@@ -68,11 +68,11 @@ public partial class WebChatsManageComponent : BlazorBusyComponentUsersCachedMod
         if (CurrentUserSession is not null)
             UsersCache.Add(CurrentUserSession);
 
-        await NewMessageWebChatEventRepo.RegisterAction(Path.Combine(GlobalStaticConstantsTransmission.TransmissionQueues.NewMessageWebChatNotifyReceive, "#"), NewMessageWebChatHandler, LayoutContainerId, CurrentUserSessionBytes);
-        await StateEchoWebChatEventRepo.RegisterAction(Path.Combine(GlobalStaticConstantsTransmission.TransmissionQueues.StateEchoWebChatNotifyReceive, "#"), StateEchoWebChatEventHandle, LayoutContainerId, null, isMute: true);
+        await NewMessageWebChatEventRepo.RegisterAction(Path.Combine(GlobalStaticConstantsTransmission.TransmissionQueues.NewMessageWebChatNotifyReceive, "#"), async (req) => await NewMessageWebChatHandler(req), LayoutContainerId, CurrentUserSessionBytes);
+        await StateEchoWebChatEventRepo.RegisterAction(Path.Combine(GlobalStaticConstantsTransmission.TransmissionQueues.StateEchoWebChatNotifyReceive, "#"), async (req) => await StateEchoWebChatEventHandle(req), LayoutContainerId, null, isMute: true);
     }
 
-    async void StateEchoWebChatEventHandle(StateWebChatModel req)
+    async Task StateEchoWebChatEventHandle(StateWebChatModel req)
     {
         if (req.StateDialog && req.UserIdentityId != CurrentUserSession?.UserId)
         {
@@ -85,18 +85,18 @@ public partial class WebChatsManageComponent : BlazorBusyComponentUsersCachedMod
         }
     }
 
-    void NewMessageWebChatHandler(NewMessageWebChatEventModel model)
+    async Task NewMessageWebChatHandler(NewMessageWebChatEventModel model)
     {
         if (tableRef is not null)
-            InvokeAsync(async () =>
-            {
-                await tableRef.ReloadServerData();
-                StateHasChanged();
-                if (!muteSound)
-                    await JsRuntime.InvokeVoidAsync("methods.PlayAudio", "WebChatsManageComponent");
-                else
-                    muteSound = false;
-            });
+            await InvokeAsync(async () =>
+             {
+                 await tableRef.ReloadServerData();
+                 StateHasChanged();
+                 if (!muteSound)
+                     await JsRuntime.InvokeVoidAsync("methods.PlayAudio", "WebChatsManageComponent");
+                 else
+                     muteSound = false;
+             });
     }
 
     async Task JoinToChat(int chatId, bool isExclusive = false)

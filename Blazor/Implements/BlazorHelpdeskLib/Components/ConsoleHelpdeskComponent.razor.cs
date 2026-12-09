@@ -24,7 +24,7 @@ public partial class ConsoleHelpdeskComponent : BlazorBusyComponentBaseAuthModel
     string? FilterUserId;
 
 
-    async void SelectUserHandler(UserInfoModel? selected)
+    async Task SelectUserHandler(UserInfoModel? selected)
     {
         if (string.IsNullOrWhiteSpace(FilterUserId) && string.IsNullOrWhiteSpace(selected?.UserId) || FilterUserId == selected?.UserId)
             return;

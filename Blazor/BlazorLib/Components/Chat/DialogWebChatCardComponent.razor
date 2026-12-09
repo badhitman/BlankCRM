@@ -30,7 +30,7 @@
                     <sup class="ms-2">
                         <ChatStatusComponent DialogId="DialogId"
                                              @ref="chatStatusRef"
-                                             OnLoadHandler="OnLoadStatusAction" />
+                                             OnLoadHandler="async () => await OnLoadStatusAction()" />
                     </sup>
                 }
             </h5>
@@ -71,7 +71,7 @@
                 </MudItem>
             </MudGrid>
 
-            <UserSelectInputComponent SelectHandleAction="SelectUserHandler"
+            <UserSelectInputComponent SelectHandleAction="async (req) => await SelectUserHandler(req)"
                                       SelectedUserInit="@dialogEdit.InitiatorIdentityId"
                                       IsReadOnly="IsBusyProgress"
                                       @ref="userSelectorRef"

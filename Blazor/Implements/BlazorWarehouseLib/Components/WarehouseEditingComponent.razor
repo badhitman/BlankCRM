@@ -80,7 +80,7 @@ else
                           CanCancelEdit
                           Items="@CurrentDocument.Rows"
                           RowEditPreview="RowEditPreviewHandler"
-                          RowEditCommit="RowEditCommitHandler"
+                          RowEditCommit="async req => await RowEditCommitHandler(req)"
                           CancelEditIcon="@Icons.Material.Filled.Cancel"
                           CancelEditTooltip="Отменить изменение"
                           CommitEditTooltip="Сохранить изменения"
@@ -99,7 +99,7 @@ else
                                                                 ShowRegistersOffersQuantity ForceAdding
                                                                 WarehouseId="editDocument.WarehouseId"
                                                                 CurrentRows="CurrentDocument.Rows!.Select(x => x.OfferId).ToList()"
-                                                                AddingOfferHandler="AddingOfferAction" />
+                                                                AddingOfferHandler="async (req)=> await AddingOfferAction(req)" />
                             </div>
                         }
                     </ToolBarContent>
@@ -134,7 +134,7 @@ else
                     </RowTemplate>
                     <RowEditingTemplate>
                         <MudTd DataLabel="Name">
-                            @context.Offer?.GetName() // @(context.Quantity* context.Offer?.Price) руб.
+                            @context.Offer?.GetName() // @(context.Quantity * context.Offer?.Price) руб.
                         </MudTd>
                         <MudTd DataLabel="Quantity" UserAttributes="@(new() { { "colspan", 2 } })">
                             @* <MudNumericField @bind-Value="context.Quantity" Required Min="1" /> *@

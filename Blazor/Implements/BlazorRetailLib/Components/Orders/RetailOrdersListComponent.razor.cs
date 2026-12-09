@@ -285,7 +285,7 @@ public partial class RetailOrdersListComponent : BlazorBusyComponentBaseAuthMode
         };
     }
 
-    async void OnSearch(string text)
+    async Task OnSearch(string text)
     {
         searchString = text;
         if (tableRef is not null)

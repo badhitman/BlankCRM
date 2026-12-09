@@ -75,7 +75,7 @@ public partial class RealtimeCoreComponent : BlazorBusyComponentUsersCachedModel
         await NotifyWebChatRepo.PingClientsWebChatAsync(new() { LayoutContainerId = LayoutContainerId });
     }
 
-    async void PingClientsWebChatHandler(PingClientsWebChatEventModel req)
+    async Task PingClientsWebChatHandler(PingClientsWebChatEventModel req)
     {
         try
         {
@@ -120,11 +120,11 @@ public partial class RealtimeCoreComponent : BlazorBusyComponentUsersCachedModel
     {
         NavRepo.LocationChanged += NavRepo_LocationChanged;
         await base.OnInitializedAsync();
-        await PingClientsWebChatEventRepo.RegisterAction(GlobalStaticConstantsTransmission.TransmissionQueues.PingClientsWebChatNotifyReceive, PingClientsWebChatHandler, LayoutContainerId, CurrentUserSessionBytes, isMute: true);
+        await PingClientsWebChatEventRepo.RegisterAction(GlobalStaticConstantsTransmission.TransmissionQueues.PingClientsWebChatNotifyReceive, async (req) => await PingClientsWebChatHandler(req), LayoutContainerId, CurrentUserSessionBytes, isMute: true);
         await PongClientsWebChatEventRepo.RegisterAction(Path.Combine(GlobalStaticConstantsTransmission.TransmissionQueues.PongClientWebChatNotifyReceive, LayoutContainerId.ToString()), PongClientsWebChatHandler, LayoutContainerId, CurrentUserSessionBytes, isMute: true);
 
-        await ConnectionCloseWebChatRepo.RegisterAction(Path.Combine(GlobalStaticConstantsTransmission.TransmissionQueues.ConnectionCloseWebChatNotifyReceive, "#"), ConnectionCloseWebChatHandler, LayoutContainerId, CurrentUserSessionBytes, isMute: true);
-        await ConnectionOpenWebChatRepo.RegisterAction(Path.Combine(GlobalStaticConstantsTransmission.TransmissionQueues.ConnectionOpenWebChatNotifyReceive, "#"), ConnectionOpenWebChatHandler, LayoutContainerId, CurrentUserSessionBytes, isMute: WebConfig.Value.WebChatEnable);
+        await ConnectionCloseWebChatRepo.RegisterAction(Path.Combine(GlobalStaticConstantsTransmission.TransmissionQueues.ConnectionCloseWebChatNotifyReceive, "#"), async (req) => await ConnectionCloseWebChatHandler(req), LayoutContainerId, CurrentUserSessionBytes, isMute: true);
+        await ConnectionOpenWebChatRepo.RegisterAction(Path.Combine(GlobalStaticConstantsTransmission.TransmissionQueues.ConnectionOpenWebChatNotifyReceive, "#"), async (req) => await ConnectionOpenWebChatHandler(req), LayoutContainerId, CurrentUserSessionBytes, isMute: WebConfig.Value.WebChatEnable);
 
         TResponseModel<bool> themeStore = await StoreRepo.ReadParameterAsync<bool>(GlobalStaticCloudStorageMetadata.ThemeMode(CurrentUserSession?.UserId));
         IsDarkMode = themeStore.Response == true;
@@ -137,12 +137,12 @@ public partial class RealtimeCoreComponent : BlazorBusyComponentUsersCachedModel
         StateHasChanged();
     }
 
-    async void ConnectionCloseWebChatHandler(ConnectionCloseWebChatEventModel model)
+    async Task ConnectionCloseWebChatHandler(ConnectionCloseWebChatEventModel model)
     {
         await PingAllUsers();
     }
 
-    async void ConnectionOpenWebChatHandler(ConnectionOpenWebChatEventModel model)
+    async Task ConnectionOpenWebChatHandler(ConnectionOpenWebChatEventModel model)
     {
         await PingAllUsers();
     }

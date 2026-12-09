@@ -99,7 +99,7 @@ public partial class OffersGoodsListComponent : BlazorRegistersComponent
         VisibleChangeConfig = !VisibleChangeConfig;
     }
 
-    async void CreateOfferAction(OfferModelDB sender)
+    async Task CreateOfferAction(OfferModelDB sender)
     {
         await table.ReloadServerData();
         OnExpandCollapseClick();

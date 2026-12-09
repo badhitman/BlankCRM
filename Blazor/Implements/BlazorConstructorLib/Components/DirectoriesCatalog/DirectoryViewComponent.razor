@@ -5,7 +5,7 @@
         <MudPaper Elevation="25">
             <div>
                 <DirectoryNavComponent @ref="directoryNav_ref"
-                                       SelectedDirectoryChangeHandler="SelectedDirectoryChangeAction"
+                                       SelectedDirectoryChangeHandler="async (req) => await SelectedDirectoryChangeAction(req)"
                                        CanEdit="CanEdit"
                                        ProjectId="ProjectId"
                                        ReloadHandler="ReloadHandler" />
@@ -27,7 +27,7 @@
                                    type="text"
                                    placeholder="Item name"
                                    size="40" />
-                            <button @onclick="AddElementIntoDirectory"
+                            <button @onclick="async () => await AddElementIntoDirectory()"
                                     disabled="@(string.IsNullOrWhiteSpace(createNewElementForDict.Name))"
                                     class="btn btn-outline-primary"
                                     type="button">

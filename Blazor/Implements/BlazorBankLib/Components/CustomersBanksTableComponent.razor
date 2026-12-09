@@ -31,7 +31,7 @@
 <hr />
 <MudTable ServerData="ServerReload" @ref=table CanCancelEdit Dense Hover IsEditRowSwitchingBlocked EditTrigger=TableEditTrigger.EditButton
           RowEditPreview=BackupItem
-          RowEditCommit="ItemHasBeenCommitted"
+          RowEditCommit="async (req) => await ItemHasBeenCommitted(req)"
           RowEditCancel=ResetItemToOriginalValues>
     <ToolBarContent>
         <MudText Typo="Typo.h6">Customers banks</MudText>

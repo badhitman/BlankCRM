@@ -68,7 +68,7 @@ public partial class BoolSimpleStorageComponent : BlazorBusyComponentBaseModel
         await SetBusyAsync(false);
     }
 
-    async void SaveParameter()
+    async Task SaveParameter()
     {
         await SetBusyAsync();
         TResponseModel<int> res = await StorageTransmissionRepo.SaveParameterAsync<bool?>(StoreValue, StorageMetadata, true);

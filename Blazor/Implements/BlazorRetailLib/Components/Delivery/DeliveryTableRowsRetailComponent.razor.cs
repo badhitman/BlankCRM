@@ -212,7 +212,7 @@ public partial class DeliveryTableRowsRetailComponent : OffersTableBaseComponent
     }
 
     /// <inheritdoc/>
-    protected override async void AddingOfferAction(OfferActionModel off)
+    protected override async Task AddingOfferAction(OfferActionModel off)
     {
         if (CurrentUserSession is null)
         {
@@ -298,7 +298,7 @@ public partial class DeliveryTableRowsRetailComponent : OffersTableBaseComponent
     }
 
     /// <inheritdoc/>
-    protected override async void DeleteRow(int offerId, bool forceDelete = false)
+    protected override async Task DeleteRow(int offerId, bool forceDelete = false)
     {
         if (CurrentUserSession is null)
         {
@@ -334,7 +334,7 @@ public partial class DeliveryTableRowsRetailComponent : OffersTableBaseComponent
     }
 
     /// <inheritdoc/>
-    protected override async void RowEditCommitHandler(object element)
+    protected override async Task RowEditCommitHandler(object element)
     {
         if (CurrentUserSession is null)
         {

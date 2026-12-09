@@ -11,7 +11,7 @@
           @ref=tableRef
           Loading=IsBusyProgress
           RowEditPreview="RowEditPreviewHandler"
-          RowEditCommit="RowEditCommitHandler"
+          RowEditCommit="async req => await RowEditCommitHandler(req)"
           CancelEditIcon="@Icons.Material.Filled.Cancel"
           CancelEditTooltip="Отменить изменение"
           CommitEditTooltip="Сохранить измененияDocument"
@@ -31,7 +31,7 @@
                                                 @ref="AddingDomRef"
                                                 WarehouseId="Document.WarehouseId"
                                                 CurrentRows="Document.Rows!.Select(x => x.OfferId).ToList()"
-                                                AddingOfferHandler="AddingOfferAction" />
+                                                AddingOfferHandler="async (req) => await AddingOfferAction(req)" />
             </div>
         }
     </ToolBarContent>
@@ -90,7 +90,7 @@
                 <MudIconButton title="Исправить сумму в соответствии с расчётной?" Icon="@Icons.Material.Filled.EmojiSymbols" Color="Color.Primary" OnClick="async () => await NormalizeSumma(context)">Исправить сумму</MudIconButton>
             }
         </MudTd>
-        <MudTd><MudIconButton OnClick="() => DeleteRow(context.OfferId)" title="Удалить строку" Icon="@Icons.Material.Filled.Delete" aria-label="delete" Size="Size.Small" /></MudTd>
+        <MudTd><MudIconButton OnClick="async () => await DeleteRow(context.OfferId)" title="Удалить строку" Icon="@Icons.Material.Filled.Delete" aria-label="delete" Size="Size.Small" /></MudTd>
     </RowTemplate>
     <RowEditingTemplate>
         <MudTd DataLabel="Name">

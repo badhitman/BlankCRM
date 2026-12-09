@@ -89,7 +89,7 @@ public partial class ConversionDocumentComponent : BlazorBusyComponentUsersCache
         }
     }
 
-    async void ReloadOrdersLinksAction()
+    async Task ReloadOrdersLinksAction()
     {
         TResponseModel<decimal> _sumConversionsOrdersAmounts = await RetailRepo.GetSumConversionsOrdersAmountsAsync(new() { ConversionsDocumentsIds = [ConversionDocumentId] });
         if (_sumConversionsOrdersAmounts.Success())

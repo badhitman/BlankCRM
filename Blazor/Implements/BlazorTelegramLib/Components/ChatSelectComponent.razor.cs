@@ -64,7 +64,7 @@ public partial class ChatSelectComponent : BlazorBusyComponentBaseModel
         StateHasChanged();
     }
 
-    async void SelectChatHandler(ChatTelegramStandardModel? selected)
+    async Task SelectChatHandler(ChatTelegramStandardModel? selected)
     {
         if (SelectedChat?.ChatTelegramId == selected?.ChatTelegramId || SelectedChat is null || initValue == selected?.ChatTelegramId)
         {

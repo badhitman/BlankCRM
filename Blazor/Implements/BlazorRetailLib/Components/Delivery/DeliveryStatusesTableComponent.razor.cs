@@ -71,7 +71,7 @@ public partial class DeliveryStatusesTableComponent : BlazorBusyComponentBaseAut
         await SetBusyAsync(false);
     }
 
-    async void ItemHasBeenCommitted(object element)
+    async Task ItemHasBeenCommitted(object element)
     {
         initDeleteRowStatusId = null;
 

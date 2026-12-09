@@ -133,7 +133,7 @@ public partial class MainRetailReportComponent : BlazorBusyComponentBaseModel
         }
     }
 
-    async void SaveTransferToCompanyBankAccountFootNoteParameter()
+    async Task SaveTransferToCompanyBankAccountFootNoteParameter()
     {
         _ = await StorageTransmissionRepo.SaveParameterAsync<string?>(TransferToCompanyBankAccountFootNote, TransferToCompanyBankAccountFootNoteStorageMetadata, true);
         StateHasChanged();
@@ -150,7 +150,7 @@ public partial class MainRetailReportComponent : BlazorBusyComponentBaseModel
         }
     }
 
-    async void SaveTransferToCompanyBankAccountParameter()
+    async Task SaveTransferToCompanyBankAccountParameter()
     {
         if (Owner is null)
         {
@@ -189,7 +189,7 @@ public partial class MainRetailReportComponent : BlazorBusyComponentBaseModel
         }
     }
 
-    async void SaveTransferBonusesCompanyFootNoteParameter()
+    async Task SaveTransferBonusesCompanyFootNoteParameter()
     {
         _ = await StorageTransmissionRepo.SaveParameterAsync<string?>(TransferBonusesCompanyFootNote, TransferBonusesCompanyFootNoteStorageMetadata, true);
         StateHasChanged();
@@ -206,7 +206,7 @@ public partial class MainRetailReportComponent : BlazorBusyComponentBaseModel
         }
     }
 
-    async void SaveTransferBonusesCompanyParameter()
+    async Task SaveTransferBonusesCompanyParameter()
     {
         if (Owner is null)
         {
@@ -245,7 +245,7 @@ public partial class MainRetailReportComponent : BlazorBusyComponentBaseModel
         }
     }
 
-    async void SaveCashPaymentFootNoteParameter()
+    async Task SaveCashPaymentFootNoteParameter()
     {
         _ = await StorageTransmissionRepo.SaveParameterAsync<string?>(CashPaymentFootNote, CashPaymentFootNoteStorageMetadata, true);
         StateHasChanged();
@@ -262,7 +262,7 @@ public partial class MainRetailReportComponent : BlazorBusyComponentBaseModel
         }
     }
 
-    async void SaveCashPaymentParameter()
+    async Task SaveCashPaymentParameter()
     {
         if (Owner is null)
         {
@@ -301,7 +301,7 @@ public partial class MainRetailReportComponent : BlazorBusyComponentBaseModel
         }
     }
 
-    async void SaveDebtFootNoteParameter()
+    async Task SaveDebtFootNoteParameter()
     {
         _ = await StorageTransmissionRepo.SaveParameterAsync<string?>(DebtFootNote, DebtFootNoteStorageMetadata, true);
         StateHasChanged();
@@ -318,7 +318,7 @@ public partial class MainRetailReportComponent : BlazorBusyComponentBaseModel
         }
     }
 
-    async void SaveDebtParameter()
+    async Task SaveDebtParameter()
     {
         if (Owner is null)
         {

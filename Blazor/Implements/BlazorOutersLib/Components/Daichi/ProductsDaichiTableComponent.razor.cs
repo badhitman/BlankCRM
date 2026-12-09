@@ -37,7 +37,7 @@ public partial class ProductsDaichiTableComponent : BlazorBusyComponentBaseModel
         return new TableData<ProductDaichiModelDB>() { TotalItems = res.TotalRowsCount, Items = res.Response };
     }
 
-    async void OnSearch(string text)
+    async Task OnSearch(string text)
     {
         searchString = text;
         if (table is not null)

@@ -10,7 +10,7 @@
           EditTrigger="TableEditTrigger.EditButton"
           CanCancelEdit Dense Hover
           RowEditPreview="BackupItem"
-          RowEditCommit="ItemHasBeenCommitted"
+          RowEditCommit="async req => await ItemHasBeenCommitted(req)"
           RowEditCancel="ResetItemToOriginalValues">
     <ToolBarContent>
         <MudSpacer />
@@ -158,7 +158,7 @@
     </TitleContent>
     <DialogContent>
         <CascadingValue Name="ClientId" Value="ClientId">
-            <PaymentsManageComponent RowClickEventHandler="SelectPaymentRowAction" ExcludeOrder="OrderParent" />
+            <PaymentsManageComponent RowClickEventHandler="async req => await SelectPaymentRowAction(req)" ExcludeOrder="OrderParent" />
         </CascadingValue>
     </DialogContent>
 </MudDialog>
@@ -170,7 +170,7 @@
     </TitleContent>
     <DialogContent>
         <CascadingValue Name="ClientId" Value="ClientId">
-            <RetailOrdersListComponent RowClickEventHandler="SelectOrderRowAction" ExcludePaymentId="PaymentId" />
+            <RetailOrdersListComponent RowClickEventHandler="async req => await SelectOrderRowAction(req)" ExcludePaymentId="PaymentId" />
         </CascadingValue>
     </DialogContent>
 </MudDialog>

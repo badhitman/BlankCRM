@@ -25,7 +25,7 @@
                 }
             </h5>
             <div class="mx-auto"></div>
-            <WorkCalendarAddDateComponent WorkCalendarAddDateHandle="WorkCalendarReloadDateAction" />
+            <WorkCalendarAddDateComponent WorkCalendarAddDateHandle="async () => await WorkCalendarReloadDateAction()" />
         </div>
         <h6 class="card-subtitle mb-2 text-body-secondary">Установка графика работы на конкретные даты.</h6>
         <p class="card-text">Праздничные дни (или другие особые даты) можно внести в календарь. В такие дни базовый график работы будет переопределён персональным:</p>
@@ -35,7 +35,7 @@
             <ul class="list-group list-group mb-2" @key="gel.Key">
                 @foreach (CalendarScheduleModelDB el in gel.OrderBy(x => x.StartPart).ThenByDescending(x => x.Name))
                 {
-                    <WorkCalendarElementComponent WorkScheduleCalendar="el" @key="el.Id" WorkCalendarReloadDateHandler="WorkCalendarReloadDateAction" />
+                    <WorkCalendarElementComponent WorkScheduleCalendar="el" @key="el.Id" WorkCalendarReloadDateHandler="async () => await WorkCalendarReloadDateAction()" />
                 }
             </ul>
         }

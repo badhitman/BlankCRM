@@ -34,7 +34,7 @@ public partial class ProductsBreezTableComponent
         return new TableData<ProductViewBreezRuModeld>() { TotalItems = res.TotalRowsCount, Items = res.Response };
     }
 
-    async void OnSearch(string text)
+    async Task OnSearch(string text)
     {
         searchString = text;
         if (table is not null)

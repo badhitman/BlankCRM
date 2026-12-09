@@ -61,7 +61,7 @@ else
                     @foreach (ExeCommandModelDB rowCmd in ExeCommands)
                     {
                         <li @key="@($"r0-{rowCmd.Id}")" class="list-group-item">
-                            <RowCommandComponent CurrentCommand="rowCmd" ReloadCommandsHandle="ReloadCommands" />
+                            <RowCommandComponent CurrentCommand="rowCmd" ReloadCommandsHandle="async () => await ReloadCommands()" />
                         </li>
                     }
                 </ul>

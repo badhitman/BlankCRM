@@ -30,11 +30,11 @@ public partial class DocumentClientViewPage : BlazorBusyComponentBaseModel
     {
         await SetBusyAsync();
         await base.OnInitializedAsync();
-        ReloadSessionAction();
+        await ReloadSessionAction();
         await SetBusyAsync(false);
     }
 
-    async void ReloadSessionAction()
+    async Task ReloadSessionAction()
     {
         await SetBusyAsync();
 

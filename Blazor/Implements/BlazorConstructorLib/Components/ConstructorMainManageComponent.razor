@@ -62,7 +62,7 @@ else
             <ProjectsListComponent ParentFormsPage="this" />
         </MudTabPanel>
         <MudTabPanel Disabled="@(MainProject is null || IsBusyProgress)" Text="Списки">
-            <DirectoryViewComponent ProjectId="MainProject!.Id" ReloadHandler="ReloadAction" />
+            <DirectoryViewComponent ProjectId="MainProject!.Id" ReloadHandler="async () => await ReloadAction()" />
         </MudTabPanel>
         <MudTabPanel Disabled="@(MainProject is null || IsBusyProgress)" Text="Формы">
             <FormsViewComponent CanEdit="CanEditProject" MainProject="MainProject" />

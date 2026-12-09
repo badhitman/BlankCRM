@@ -47,7 +47,7 @@ public abstract class OffersTableBaseComponent : BlazorRegistersComponent
     /// <summary>
     /// Происходит, когда изменения фиксируются для редактируемой строки.
     /// </summary>
-    protected virtual void RowEditCommitHandler(object element)
+    protected virtual async Task RowEditCommitHandler(object element)
     {
         if (DocumentUpdateHandler is not null)
             DocumentUpdateHandler();
@@ -99,7 +99,7 @@ public abstract class OffersTableBaseComponent : BlazorRegistersComponent
     /// <summary>
     /// AddingOfferAction
     /// </summary>
-    protected abstract void AddingOfferAction(OfferActionModel off);
+    protected abstract Task AddingOfferAction(OfferActionModel off);
 
     /// <summary>
     /// Происходит до начала редактирования строки.
@@ -114,5 +114,5 @@ public abstract class OffersTableBaseComponent : BlazorRegistersComponent
     /// <summary>
     /// DeleteRow
     /// </summary>
-    protected abstract void DeleteRow(int offerId, bool forceDelete = false);
+    protected abstract Task DeleteRow(int offerId, bool forceDelete = false);
 }

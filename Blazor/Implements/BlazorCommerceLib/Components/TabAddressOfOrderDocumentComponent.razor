@@ -18,7 +18,7 @@
           CanCancelEdit
           Items="@CurrentTab.Rows"
           RowEditPreview="RowEditPreviewHandler"
-          RowEditCommit="RowEditCommitHandler"
+          RowEditCommit="async req => await RowEditCommitHandler(req)"
           CancelEditIcon="@Icons.Material.Filled.Cancel"
           CancelEditTooltip="Отменить изменение"
           CommitEditTooltip="Сохранить изменения"
@@ -45,12 +45,12 @@
             <div class="ms-3">
                 <AddRowOfferToDocumentComponent ForceAdding="ForceAdding"
                                                 ShowPriceOffers="_showingPriceSelectorOrder"
-                                                SelectOfferHandler="SelectOfferAction"
+                                                SelectOfferHandler="async (req) => await SelectOfferAction(req)"
                                                 ShowRegistersOffersQuantity
                                                 @ref="addingDomRef"
                                                 WarehouseId="CurrentTab.WarehouseId"
                                                 CurrentRows="CurrentTab.Rows!.Select(x => x.OfferId).ToList()"
-                                                AddingOfferHandler="AddingOfferAction" />
+                                                AddingOfferHandler="async (req) => await AddingOfferAction(req)" />
             </div>
         }
     </ToolBarContent>
@@ -99,7 +99,7 @@
         <MudTd DataLabel="Сумма">
             @(context!.Quantity * context.Offer!.Price)
         </MudTd>
-        <MudTd><MudIconButton OnClick="() => DeleteRow(context.OfferId)" title="Удалить строку" Icon="@Icons.Material.Filled.Delete" aria-label="delete" Size="Size.Small" /></MudTd>
+        <MudTd><MudIconButton OnClick="async () => await DeleteRow(context.OfferId)" title="Удалить строку" Icon="@Icons.Material.Filled.Delete" aria-label="delete" Size="Size.Small" /></MudTd>
     </RowTemplate>
     <RowEditingTemplate>
         <MudTd DataLabel="Name">

@@ -75,7 +75,7 @@
                     <h6 class="card-title">Категории</h6>
                     <RubricsManageComponent TEntity="RubricNodeBodyComponent"
                                             ContextName="@Routes.ARTICLES_CONTROLLER_NAME"
-                                            SelectedValuesChanged="@(new TreeViewOptionsHandler() { SelectedNodes = SelectedNodesRead(), SelectedValuesChangedHandler = SelectedRubricsChange })" />
+                                            SelectedValuesChanged="@(new TreeViewOptionsHandler() { SelectedNodes = SelectedNodesRead(), SelectedValuesChangedHandler = async (req) => await SelectedRubricsChange(req) })" />
                 </div>
             </div>
         </MudPaper>

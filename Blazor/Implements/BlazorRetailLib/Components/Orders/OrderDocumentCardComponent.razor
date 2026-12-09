@@ -32,7 +32,7 @@ else
             </MudGrid>
             <MudGrid Class="mb-3">
                 <MudItem xs="12">
-                    <RubricInputComponent SelectRubricsHandle="WarehouseSelectAction"
+                    <RubricInputComponent SelectRubricsHandle="async req => await WarehouseSelectAction(req)"
                                           ModeSelectingRubrics=ModesSelectRubricsEnum.SelectAny
                                           RubricInitial="@editDocument.WarehouseId"
                                           Title="Склад списания"
@@ -43,7 +43,7 @@ else
 
             @if (string.IsNullOrWhiteSpace(ClientId))
             {
-                <UserSelectInputComponent SelectHandleAction="SelectUserHandler"
+                <UserSelectInputComponent SelectHandleAction="async req => await SelectUserHandler(req)"
                                           SelectedUserInit="@editDocument.BuyerIdentityUserId"
                                           IsReadOnly="SelectUserHandlerIsProgress"
                                           Label="Заказчик" />

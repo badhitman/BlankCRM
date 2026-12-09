@@ -100,7 +100,7 @@ public partial class RubricInputComponent : BlazorBusyComponentBaseModel
     #endregion
 
 
-    async void HandleSelectionChange(ChangeEventArgs e, (int parentId, List<RubricNestedModel> nestedElements) _kvp)
+    async Task HandleSelectionChange(ChangeEventArgs e, (int parentId, List<RubricNestedModel> nestedElements) _kvp)
     {
         int
             _valId = int.Parse(e.Value!.ToString()!),

@@ -7,7 +7,7 @@
         <MudText Typo="Typo.h6">Rusklimat</MudText>
         <MudSpacer />
         <MudTextField T="string"
-                      ValueChanged="@(s => OnSearch(s))"
+                      ValueChanged="@(async s => await OnSearch(s))"
                       Placeholder="Search"
                       Adornment="Adornment.Start"
                       AdornmentIcon="@Icons.Material.Filled.Search"

@@ -69,7 +69,7 @@ public partial class NomenclatureEditCardComponent : BlazorBusyComponentBaseAuth
     OffersListModesEnum GetMode => string.IsNullOrWhiteSpace(ViewMode) || !Enum.TryParse(typeof(OffersListModesEnum), ViewMode, out object? pvm) ? OffersListModesEnum.Goods : (OffersListModesEnum)pvm;
     int[] SelectedNodesRead() => originNomenclature?.RubricsJoins?.Select(x => x.RubricId).ToArray() ?? [];
 
-    async void SelectedRubricsChange(IReadOnlyCollection<RubricNestedModel?> req)
+    async Task SelectedRubricsChange(IReadOnlyCollection<RubricNestedModel?> req)
     {
         if (CurrentUserSession is null || !_isInitialized)
             return;

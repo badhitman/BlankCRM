@@ -73,7 +73,7 @@ public partial class OrdersDeliveriesLinksTableComponent : OrderLinkBaseComponen
         await DeleteRowFinalize();
     }
 
-    async void ItemHasBeenCommitted(object element)
+    async Task ItemHasBeenCommitted(object element)
     {
         if (CurrentUserSession is null)
         {
@@ -113,7 +113,7 @@ public partial class OrdersDeliveriesLinksTableComponent : OrderLinkBaseComponen
 
     void IncludeExistDeliveryOpenDialog() => _visibleIncludeExistDelivery = true;
 
-    async void SelectOrderRowAction(TableRowClickEventArgs<DocumentRetailModelDB> tableRow)
+    async Task SelectOrderRowAction(TableRowClickEventArgs<DocumentRetailModelDB> tableRow)
     {
         if (CurrentUserSession is null)
         {
@@ -165,7 +165,7 @@ public partial class OrdersDeliveriesLinksTableComponent : OrderLinkBaseComponen
         await SetBusyAsync(false);
     }
 
-    async void SelectDeliveryRowAction(TableRowClickEventArgs<DeliveryDocumentRetailModelDB> tableRow)
+    async Task SelectDeliveryRowAction(TableRowClickEventArgs<DeliveryDocumentRetailModelDB> tableRow)
     {
         if (CurrentUserSession is null)
         {

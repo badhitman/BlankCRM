@@ -100,7 +100,7 @@
             <MudTabs Elevation="2" Rounded ApplyEffectsToContainer TabPanelsClass="pa-1">
                 <MudTabPanel Text="Связи с заказами">
                     <OrdersConversionsLinksTableComponent ConversionId="ConversionDocumentId"
-                                                          ReloadOrdersLinks="ReloadOrdersLinksAction" />
+                                                          ReloadOrdersLinks="async () => await ReloadOrdersLinksAction()" />
                 </MudTabPanel>
                 <MudTabPanel Text="История" Icon="@Icons.Material.Filled.BugReport">
                     <HistoryConversionsWrapperComponent ConversionId="ConversionDocumentId" />

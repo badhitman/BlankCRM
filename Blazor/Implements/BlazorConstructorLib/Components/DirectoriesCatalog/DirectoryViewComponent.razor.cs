@@ -41,7 +41,7 @@ public partial class DirectoryViewComponent : BlazorBusyComponentBaseAuthModel
     OwnedNameModel createNewElementForDict = OwnedNameModel.BuildEmpty(0);
 
     /// <inheritdoc/>
-    protected async void AddElementIntoDirectory()
+    protected async Task AddElementIntoDirectory()
     {
         if (CurrentUserSession is null)
             throw new Exception("CurrentUserSession is null");
@@ -78,7 +78,7 @@ public partial class DirectoryViewComponent : BlazorBusyComponentBaseAuthModel
         await SetBusyAsync(false);
     }
 
-    async void SelectedDirectoryChangeAction(int selectedDirectoryId)
+    async Task SelectedDirectoryChangeAction(int selectedDirectoryId)
     {
         createNewElementForDict = OwnedNameModel.BuildEmpty(selectedDirectoryId);
         await elementsListOfDirectoryView_ref.ReloadElements(selectedDirectoryId, true);

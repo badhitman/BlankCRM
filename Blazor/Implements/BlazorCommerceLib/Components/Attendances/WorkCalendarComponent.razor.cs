@@ -63,7 +63,7 @@ public partial class WorkCalendarComponent : BlazorBusyComponentBaseAuthModel
         await Reload(OfferCurrent);
     }
 
-    async void WorkCalendarReloadDateAction()
+    async Task WorkCalendarReloadDateAction()
     {
         _selectedPage = 1;
         await Reload(OfferCurrent);

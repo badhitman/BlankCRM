@@ -61,7 +61,7 @@ public partial class CustomersBanksTableComponent : BlazorBusyComponentBaseAuthM
             elementBeforeEdit = GlobalTools.CreateDeepCopy(_re);
     }
 
-    async void ItemHasBeenCommitted(object element)
+    async Task ItemHasBeenCommitted(object element)
     {
         if (string.IsNullOrWhiteSpace(userIdentityId))
         {

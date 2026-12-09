@@ -16,7 +16,7 @@
         {
             <MudButton OnClick="OnExpandCollapseClick" Variant="Variant.Outlined">@(_expanded ? "Отмена" : "Создать")</MudButton>
             <MudCollapse Expanded="_expanded">
-                <OfferCreatingFormComponent OfferCreatingHandler="CreateOfferAction" CurrentNomenclature="CurrentNomenclature" />
+                <OfferCreatingFormComponent OfferCreatingHandler="async (req) => await CreateOfferAction(req)" CurrentNomenclature="CurrentNomenclature" />
             </MudCollapse>
         }
     </MudStack>

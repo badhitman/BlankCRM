@@ -8,7 +8,7 @@
         <MudStack Spacing="2" Class="pb-2">
             <MudButton OnClick="OnExpandCollapseClick" Variant="Variant.Outlined">@(_expanded ? "Отмена" : "Создать")</MudButton>
             <MudCollapse Expanded="_expanded">
-                <NomenclatureCreatingFormComponent ContextName="@ContextName" NomenclatureCreatingHandler="CreateNomenclatureAction" />
+                <NomenclatureCreatingFormComponent ContextName="@ContextName" NomenclatureCreatingHandler="async (req) => await CreateNomenclatureAction(req)" />
             </MudCollapse>
         </MudStack>
     }

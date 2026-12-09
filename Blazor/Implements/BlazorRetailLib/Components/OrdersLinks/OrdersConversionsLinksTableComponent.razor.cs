@@ -48,7 +48,7 @@ public partial class OrdersConversionsLinksTableComponent : OrderLinkBaseCompone
         await DeleteRowFinalize();
     }
 
-    async void ItemHasBeenCommitted(object element)
+    async Task ItemHasBeenCommitted(object element)
     {
         if (CurrentUserSession is null)
         {
@@ -95,7 +95,7 @@ public partial class OrdersConversionsLinksTableComponent : OrderLinkBaseCompone
 
     void IncludeExistConversionOpenDialog() => _visibleIncludeExistConversion = true;
 
-    async void SelectOrderRowAction(TableRowClickEventArgs<DocumentRetailModelDB> tableRow)
+    async Task SelectOrderRowAction(TableRowClickEventArgs<DocumentRetailModelDB> tableRow)
     {
         if (CurrentUserSession is null)
         {
@@ -141,7 +141,7 @@ public partial class OrdersConversionsLinksTableComponent : OrderLinkBaseCompone
         await SetBusyAsync(false);
     }
 
-    async void SelectConversionRowAction(TableRowClickEventArgs<WalletConversionRetailDocumentModelDB> tableRow)
+    async Task SelectConversionRowAction(TableRowClickEventArgs<WalletConversionRetailDocumentModelDB> tableRow)
     {
         if (CurrentUserSession is null)
         {

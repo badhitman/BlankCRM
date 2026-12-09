@@ -307,7 +307,7 @@ public partial class OrderCreateComponent : BlazorBusyComponentBaseAuthModel
         NavRepo.Refresh(true);
     }
 
-    async void DocumentUpdateAction()
+    async Task DocumentUpdateAction()
     {
         if (CurrentUserSession is null)
             throw new Exception("CurrentUserSession is null");

@@ -17,7 +17,7 @@
               @ref="tableRef"
               Loading="IsBusyProgress"
               AllowUnsorted="false"
-              RowEditCommit="ItemHasBeenCommitted"
+              RowEditCommit="async (req) => await ItemHasBeenCommitted(req)"
               RowEditPreview="BackupItem"
               RowEditCancel="ResetItemToOriginalValues">
         <ToolBarContent>

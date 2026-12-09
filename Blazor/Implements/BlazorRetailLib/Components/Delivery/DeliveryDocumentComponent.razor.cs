@@ -110,7 +110,7 @@ public partial class DeliveryDocumentComponent : BlazorBusyComponentBaseAuthMode
     }
 
 
-    async void WarehouseSelectAction(RubricNestedModel? selectedWarehouse)
+    async Task WarehouseSelectAction(RubricNestedModel? selectedWarehouse)
     {
         if (editDoc is null)
             throw new ArgumentNullException(nameof(editDoc));
@@ -126,7 +126,7 @@ public partial class DeliveryDocumentComponent : BlazorBusyComponentBaseAuthMode
         }
     }
 
-    async void SelectUserHandler(UserInfoModel? selected)
+    async Task SelectUserHandler(UserInfoModel? selected)
     {
         if (editDoc is null || selected?.UserId == recipientUser?.UserId)
             return;
@@ -223,7 +223,7 @@ public partial class DeliveryDocumentComponent : BlazorBusyComponentBaseAuthMode
         await SetBusyAsync(false);
     }
 
-    async void ReloadDeliveriesOrdersLinksAction()
+    async Task ReloadDeliveriesOrdersLinksAction()
     {
         if (DeliveryDocumentId > 0)
         {

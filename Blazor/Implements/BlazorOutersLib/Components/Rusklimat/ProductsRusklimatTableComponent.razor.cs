@@ -14,7 +14,7 @@ namespace BlazorOutersLib.Components.Rusklimat;
 /// </summary>
 public partial class ProductsRusklimatTableComponent : BlazorBusyComponentBaseModel
 {
-     [Inject]
+    [Inject]
     IRusklimatComApiTransmission rusklimatTrans { get; set; } = default!;
 
 
@@ -37,7 +37,7 @@ public partial class ProductsRusklimatTableComponent : BlazorBusyComponentBaseMo
         return new TableData<ProductRusklimatModelDB>() { TotalItems = res.TotalRowsCount, Items = res.Response };
     }
 
-    async void OnSearch(string text)
+    async Task OnSearch(string text)
     {
         searchString = text;
         if (table is not null)

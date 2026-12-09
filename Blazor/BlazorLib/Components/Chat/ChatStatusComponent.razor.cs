@@ -44,7 +44,7 @@ public partial class ChatStatusComponent : BlazorBusyComponentBaseAuthModel
     /// <inheritdoc/>
     public bool IsConnected { get; private set; }
 
-    async void ConnectionCloseWebChatEventHandle(ConnectionCloseWebChatEventModel req)
+    async Task ConnectionCloseWebChatEventHandle(ConnectionCloseWebChatEventModel req)
     {
         UserInfo = null;
         StateWebChat = null;
@@ -53,7 +53,7 @@ public partial class ChatStatusComponent : BlazorBusyComponentBaseAuthModel
         if (OnLoadHandler is not null)
             OnLoadHandler();
     }
-    async void ConnectionOpenWebChatEventHandle(ConnectionOpenWebChatEventModel req)
+    async Task ConnectionOpenWebChatEventHandle(ConnectionOpenWebChatEventModel req)
     {
         UserInfo = req.UserInfo;
         IsConnected = true;
@@ -61,7 +61,7 @@ public partial class ChatStatusComponent : BlazorBusyComponentBaseAuthModel
         if (OnLoadHandler is not null)
             OnLoadHandler();
     }
-    async void StateEchoWebChatEventHandle(StateWebChatModel req)
+    async Task StateEchoWebChatEventHandle(StateWebChatModel req)
     {
         StateWebChat = req;
         await InvokeAsync(StateHasChanged);
@@ -74,9 +74,9 @@ public partial class ChatStatusComponent : BlazorBusyComponentBaseAuthModel
     {
         await base.OnInitializedAsync();
 
-        await StateEchoWebChatEventRepo.RegisterAction(Path.Combine(GlobalStaticConstantsTransmission.TransmissionQueues.StateEchoWebChatNotifyReceive, DialogId.ToString()), StateEchoWebChatEventHandle, LayoutContainerId, null, isMute: true);
-        await ConnectionOpenWebChatEventRepo.RegisterAction(Path.Combine(GlobalStaticConstantsTransmission.TransmissionQueues.ConnectionOpenWebChatNotifyReceive, DialogId.ToString()), ConnectionOpenWebChatEventHandle, LayoutContainerId, null, isMute: true);
-        await ConnectionCloseWebChatEventRepo.RegisterAction(Path.Combine(GlobalStaticConstantsTransmission.TransmissionQueues.ConnectionCloseWebChatNotifyReceive, DialogId.ToString()), ConnectionCloseWebChatEventHandle, LayoutContainerId, null, isMute: true);
+        await StateEchoWebChatEventRepo.RegisterAction(Path.Combine(GlobalStaticConstantsTransmission.TransmissionQueues.StateEchoWebChatNotifyReceive, DialogId.ToString()), async (req) => await StateEchoWebChatEventHandle(req), LayoutContainerId, null, isMute: true);
+        await ConnectionOpenWebChatEventRepo.RegisterAction(Path.Combine(GlobalStaticConstantsTransmission.TransmissionQueues.ConnectionOpenWebChatNotifyReceive, DialogId.ToString()), async (req) => await ConnectionOpenWebChatEventHandle(req), LayoutContainerId, null, isMute: true);
+        await ConnectionCloseWebChatEventRepo.RegisterAction(Path.Combine(GlobalStaticConstantsTransmission.TransmissionQueues.ConnectionCloseWebChatNotifyReceive, DialogId.ToString()), async (req) => await ConnectionCloseWebChatEventHandle(req), LayoutContainerId, null, isMute: true);
         //
         await EventsWebChatsHandleRepo.StateGetWebChatAsync(new() { DialogId = DialogId });
     }

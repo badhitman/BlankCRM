@@ -318,13 +318,13 @@ public partial class ChatWrapperComponent : BlazorBusyComponentUsersCachedModel
 
         if (dialogSession is not null)
         {
-            await NewMessageWebChatEventRepo.RegisterAction(Path.Combine(GlobalStaticConstantsTransmission.TransmissionQueues.NewMessageWebChatNotifyReceive, dialogSession.Id.ToString()), NewMessageWebChatHandler, LayoutContainerId, CurrentUserSessionBytes, propertiesValues: [new(Routes.DIALOG_CONTROLLER_NAME, BitConverter.GetBytes(dialogSession.Id))]);
-            await StateGetWebChatEventRepo.RegisterAction(Path.Combine(GlobalStaticConstantsTransmission.TransmissionQueues.StateGetWebChatNotifyReceive, dialogSession.Id.ToString()), GetStateWebChatWebChatHandler, LayoutContainerId, CurrentUserSessionBytes, isMute: true);
-            await StateSetWebChatEventRepo.RegisterAction(Path.Combine(GlobalStaticConstantsTransmission.TransmissionQueues.StateSetWebChatNotifyReceive, dialogSession.Id.ToString()), SetStateWebChatHandler, LayoutContainerId, CurrentUserSessionBytes, isMute: true);
+            await NewMessageWebChatEventRepo.RegisterAction(Path.Combine(GlobalStaticConstantsTransmission.TransmissionQueues.NewMessageWebChatNotifyReceive, dialogSession.Id.ToString()), async (req) => await NewMessageWebChatHandler(req), LayoutContainerId, CurrentUserSessionBytes, propertiesValues: [new(Routes.DIALOG_CONTROLLER_NAME, BitConverter.GetBytes(dialogSession.Id))]);
+            await StateGetWebChatEventRepo.RegisterAction(Path.Combine(GlobalStaticConstantsTransmission.TransmissionQueues.StateGetWebChatNotifyReceive, dialogSession.Id.ToString()), async (req) => await GetStateWebChatWebChatHandler(req), LayoutContainerId, CurrentUserSessionBytes, isMute: true);
+            await StateSetWebChatEventRepo.RegisterAction(Path.Combine(GlobalStaticConstantsTransmission.TransmissionQueues.StateSetWebChatNotifyReceive, dialogSession.Id.ToString()), async (req) => await SetStateWebChatHandler(req), LayoutContainerId, CurrentUserSessionBytes, isMute: true);
         }
     }
 
-    async void SetStateWebChatHandler(StateWebChatModel req)
+    async Task SetStateWebChatHandler(StateWebChatModel req)
     {
         ChatDialogOpen = req.StateDialog;
         if (dialogSession is not null)
@@ -337,7 +337,7 @@ public partial class ChatWrapperComponent : BlazorBusyComponentUsersCachedModel
         await InvokeAsync(StateHasChanged);
     }
 
-    async void GetStateWebChatWebChatHandler(GetStateWebChatEventModel req)
+    async Task GetStateWebChatWebChatHandler(GetStateWebChatEventModel req)
     {
         try
         {
@@ -364,7 +364,7 @@ public partial class ChatWrapperComponent : BlazorBusyComponentUsersCachedModel
         });
     }
 
-    async void NewMessageWebChatHandler(NewMessageWebChatEventModel req)
+    async Task NewMessageWebChatHandler(NewMessageWebChatEventModel req)
     {
         try
         {

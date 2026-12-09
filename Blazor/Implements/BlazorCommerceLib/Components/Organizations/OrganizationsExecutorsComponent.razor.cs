@@ -118,7 +118,7 @@ public partial class OrganizationsExecutorsComponent : BlazorBusyComponentUsersC
         };
     }
 
-    async void ItemHasBeenCommitted(object element)
+    async Task ItemHasBeenCommitted(object element)
     {
         if (CurrentUserSession is null)
             return;

@@ -19,7 +19,7 @@
         ? null
         : _kvp.nestedElements.FirstOrDefault(x => RubricHierarchy.Any(y => y.Id == x.Id));
 
-    <select @onchange="(ce) => HandleSelectionChange(ce, _kvp)" class="form-select" disabled="@DisabledSelector">
+    <select @onchange="async (ce) => await HandleSelectionChange(ce, _kvp)" class="form-select" disabled="@DisabledSelector">
         @if (ShowNullElement(_kvp, _currentSelected))
         {
             <option class="text-secondary" value="0" selected="@SelectedNullElement(_kvp, _currentSelected)" disabled="@DisablesNullElement(_kvp, _currentSelected)">

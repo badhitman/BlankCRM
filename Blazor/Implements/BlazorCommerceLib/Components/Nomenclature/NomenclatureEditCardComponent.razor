@@ -25,7 +25,7 @@
                                                     FullChildsLoad
                                                     @ref="rmRef"
                                                     ContextName="@($"{Routes.GOODS_CONTROLLER_NAME}-{Routes.CATEGORIES_CONTROLLER_NAME}")"
-                                                    SelectedValuesChanged="@(new TreeViewOptionsHandler() { SelectedNodes = SelectedNodesRead(), SelectedValuesChangedHandler = SelectedRubricsChange })" />
+                                                    SelectedValuesChanged="@(new TreeViewOptionsHandler() { SelectedNodes = SelectedNodesRead(), SelectedValuesChangedHandler = async (req) => await SelectedRubricsChange(req) })" />
                         }
                         else
                         {
@@ -41,7 +41,7 @@
                                                             FullChildsLoad
                                                             @ref="rmRef"
                                                             ContextName="@($"{Routes.GOODS_CONTROLLER_NAME}-{Routes.CATEGORIES_CONTROLLER_NAME}")"
-                                                            SelectedValuesChanged="@(new TreeViewOptionsHandler() { SelectedNodes = SelectedNodesRead(), SelectedValuesChangedHandler = SelectedRubricsChange })" />
+                                                            SelectedValuesChanged="@(new TreeViewOptionsHandler() { SelectedNodes = SelectedNodesRead(), SelectedValuesChangedHandler =async (req) => await SelectedRubricsChange(req) })" />
                                 </MudTabPanel>
                                 @foreach (string _prefixName in CommerceConf.Value.NomenclaturesRubricsPrefixes)
                                 {
@@ -51,7 +51,7 @@
                                                                 @ref="rmRef"
                                                                 ContextName="@($"{Routes.GOODS_CONTROLLER_NAME}-{Routes.CATEGORIES_CONTROLLER_NAME}")"
                                                                 PrefixName="@_prefixName"
-                                                                SelectedValuesChanged="@(new TreeViewOptionsHandler() { SelectedNodes = SelectedNodesRead(), SelectedValuesChangedHandler = SelectedRubricsChange })" />
+                                                                SelectedValuesChanged="@(new TreeViewOptionsHandler() { SelectedNodes = SelectedNodesRead(), SelectedValuesChangedHandler =async (req) => await SelectedRubricsChange(req) })" />
                                     </MudTabPanel>
                                 }
                             </MudTabs>

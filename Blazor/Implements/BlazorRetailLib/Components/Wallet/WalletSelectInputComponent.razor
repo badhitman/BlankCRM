@@ -30,7 +30,7 @@
             }
             else
             {
-                <UserSelectInputComponent SelectHandleAction="SelectUserAction"
+                <UserSelectInputComponent SelectHandleAction="async req => await SelectUserAction(req)"
                                           SelectedUserInit="@(currentUser?.UserId)" />
             }
 

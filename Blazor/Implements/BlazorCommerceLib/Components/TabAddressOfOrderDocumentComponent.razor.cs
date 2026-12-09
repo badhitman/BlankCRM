@@ -54,7 +54,7 @@ public partial class TabAddressOfOrderDocumentComponent : OffersTableBaseCompone
         await SetBusyAsync(false);
     }
 
-    async void SelectOfferAction(OfferModelDB? offer)
+    async Task SelectOfferAction(OfferModelDB? offer)
     {
         if (CurrentTab.Rows is null || CurrentTab.Rows.Count == 0)
             return;
@@ -89,7 +89,7 @@ public partial class TabAddressOfOrderDocumentComponent : OffersTableBaseCompone
     }
 
     /// <inheritdoc/>
-    protected override void DeleteRow(int offerId, bool forceDelete = false)
+    protected override async Task DeleteRow(int offerId, bool forceDelete = false)
     {
         CurrentTab.Rows ??= [];
         CurrentTab.Rows.RemoveAll(x => x.OfferId == offerId);
@@ -100,7 +100,7 @@ public partial class TabAddressOfOrderDocumentComponent : OffersTableBaseCompone
     }
 
     /// <inheritdoc/>
-    protected override async void AddingOfferAction(OfferActionModel off)
+    protected override async Task AddingOfferAction(OfferActionModel off)
     {
         CurrentTab.Rows ??= [];
         await SetBusyAsync();

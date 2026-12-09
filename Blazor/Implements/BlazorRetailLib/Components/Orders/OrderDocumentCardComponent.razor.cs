@@ -166,7 +166,7 @@ public partial class OrderDocumentCardComponent : BlazorBusyComponentBaseAuthMod
         await SetBusyAsync(false);
     }
 
-    async void WarehouseSelectAction(RubricNestedModel? selectedWarehouse)
+    async Task WarehouseSelectAction(RubricNestedModel? selectedWarehouse)
     {
         if (editDocument is null)
             throw new ArgumentNullException(nameof(editDocument));
@@ -182,7 +182,7 @@ public partial class OrderDocumentCardComponent : BlazorBusyComponentBaseAuthMod
         }
     }
 
-    async void SelectUserHandler(UserInfoModel? selected)
+    async Task SelectUserHandler(UserInfoModel? selected)
     {
         if (editDocument is null || selected?.UserId == buyerUser?.UserId)
             return;

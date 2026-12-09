@@ -94,7 +94,12 @@
                         <MudTh></MudTh>
                     </HeaderContent>
                     <RowTemplate>
-                        <MudTd><KladrFindTableRowComponent KladrRow="context" HighlightedText="@FindName" SelectionHandler="SelectRowAction" SkipBreadcrumbs="@(SelectionProgressSteps.Count + 1)" /></MudTd>
+                        <MudTd>
+                            <KladrFindTableRowComponent KladrRow="context"
+                                                        HighlightedText="@FindName"
+                                                        SelectionHandler="async (req) => await SelectRowAction(req)"
+                                                        SkipBreadcrumbs="@(SelectionProgressSteps.Count + 1)" />
+                        </MudTd>
                     </RowTemplate>
                     <NoRecordsContent>
                         <figure class="text-center">
@@ -186,7 +191,7 @@
         await Task.Delay(1);
     }
 
-    async void SelectRowAction(KladrResponseModel selected)
+    async Task SelectRowAction(KladrResponseModel selected)
     {
         List<RootKLADRModelDB>? parents = selected.Parents?.Skip(1 + SelectionProgressSteps.Count).ToList();
         if (parents is not null && parents.Count != 0)

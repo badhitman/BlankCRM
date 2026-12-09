@@ -31,7 +31,7 @@
           EditButtonPosition="TableEditButtonPosition.End"
           RowEditCancel="ResetItemToOriginalValues"
           EditTrigger="TableEditTrigger.EditButton"
-          RowEditCommit="ItemHasBeenCommitted"
+          RowEditCommit="async req => await ItemHasBeenCommitted(req)"
           RowEditPreview="BackupItem"
           ServerData="ServerReload"
           Dense Hover CanCancelEdit

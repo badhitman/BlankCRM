@@ -90,7 +90,7 @@ public partial class OfficeOrganizationComponent : BlazorBusyComponentBaseAuthMo
         }
     }
 
-    async void ResetEdit()
+    async Task ResetEdit()
     {
         OfficeEdit = GlobalTools.CreateDeepCopy(OfficeCurrent) ?? throw new Exception();
         if (rubricSelector_ref is not null)

@@ -83,7 +83,7 @@ public partial class OrderStatusesTableComponent : BlazorBusyComponentBaseAuthMo
         await SetBusyAsync(false);
     }
 
-    async void ItemHasBeenCommitted(object element)
+    async Task ItemHasBeenCommitted(object element)
     {
         if (CurrentUserSession is null)
         {

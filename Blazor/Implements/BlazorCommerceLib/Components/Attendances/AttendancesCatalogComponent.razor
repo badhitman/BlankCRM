@@ -10,7 +10,7 @@
         <MudStack Spacing="2" Class="pb-2">
             <MudButton OnClick="OnExpandCollapseClick" Variant="Variant.Outlined">@(_expanded ? "Отмена" : "Создать")</MudButton>
             <MudCollapse Expanded="_expanded">
-                <NomenclatureCreatingFormComponent ContextName="@Routes.ATTENDANCES_CONTROLLER_NAME" NomenclatureCreatingHandler="CreateNomenclatureAction" />
+                <NomenclatureCreatingFormComponent ContextName="@Routes.ATTENDANCES_CONTROLLER_NAME" NomenclatureCreatingHandler="async (req) => await CreateNomenclatureAction(req)" />
             </MudCollapse>
         </MudStack>
     }

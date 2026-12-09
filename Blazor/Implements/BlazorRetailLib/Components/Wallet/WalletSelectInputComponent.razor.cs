@@ -108,7 +108,7 @@ public partial class WalletSelectInputComponent : BlazorBusyComponentBaseModel
         await SetBusyAsync(false);
     }
 
-    async void SelectUserAction(UserInfoModel? selected)
+    async Task SelectUserAction(UserInfoModel? selected)
     {
         if (currentUser?.UserId == selected?.UserId)
             return;

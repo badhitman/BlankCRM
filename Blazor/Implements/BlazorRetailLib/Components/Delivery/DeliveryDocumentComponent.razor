@@ -88,7 +88,7 @@
                     </div>
                 </MudItem>
                 <MudItem xs="12" md=6 Class="mb-3">
-                    <RubricInputComponent SelectRubricsHandle="WarehouseSelectAction"
+                    <RubricInputComponent SelectRubricsHandle="async req => await WarehouseSelectAction(req)"
                                           ModeSelectingRubrics=ModesSelectRubricsEnum.SelectAny
                                           RubricInitial="@editDoc.WarehouseId"
                                           Title="Склад отгрузки"
@@ -117,7 +117,7 @@
             <div class="mb-3">
                 @if (string.IsNullOrWhiteSpace(ClientId))
                 {
-                    <UserSelectInputComponent SelectHandleAction="SelectUserHandler"
+                    <UserSelectInputComponent SelectHandleAction="async req => await SelectUserHandler(req)"
                                               SelectedUserInit="@editDoc.RecipientIdentityUserId"
                                               IsReadOnly="IsBusyProgress"
                                               Label="Получатель" />
@@ -170,7 +170,7 @@
                     </MudTabPanel>
                     <MudTabPanel Text="Заказы">
                         <OrdersDeliveriesLinksTableComponent DeliveryId="DeliveryDocumentId"
-                                                             ReloadOrdersLinks="ReloadDeliveriesOrdersLinksAction" />
+                                                             ReloadOrdersLinks="async () => await ReloadDeliveriesOrdersLinksAction()" />
                     </MudTabPanel>
                     <MudTabPanel Text="Статусы">
                         <DeliveryStatusesTableComponent Document="editDoc" />

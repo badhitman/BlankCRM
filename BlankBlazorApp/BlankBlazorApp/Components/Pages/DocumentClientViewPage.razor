@@ -17,5 +17,5 @@
 else
 {
     <DocumentClientViewComponent SessionOfDocumentData="SessionOfDocumentData"
-                                 ReloadSessionHandler="ReloadSessionAction" />
+                                 ReloadSessionHandler="async () => await ReloadSessionAction()" />
 }

@@ -52,7 +52,7 @@ public partial class OrdersPaymentsLinksTableComponent : OrderLinkBaseComponent<
         await DeleteRowFinalize();
     }
 
-    async void ItemHasBeenCommitted(object element)
+    async Task ItemHasBeenCommitted(object element)
     {
         if (CurrentUserSession is null)
         {
@@ -92,7 +92,7 @@ public partial class OrdersPaymentsLinksTableComponent : OrderLinkBaseComponent<
 
     void IncludeExistPaymentOpenDialog() => _visibleIncludeExistPayment = true;
 
-    async void SelectOrderRowAction(TableRowClickEventArgs<DocumentRetailModelDB> tableRow)
+    async Task SelectOrderRowAction(TableRowClickEventArgs<DocumentRetailModelDB> tableRow)
     {
         if (CurrentUserSession is null)
         {
@@ -139,7 +139,7 @@ public partial class OrdersPaymentsLinksTableComponent : OrderLinkBaseComponent<
     }
 
 
-    async void SelectPaymentRowAction(TableRowClickEventArgs<PaymentRetailDocumentModelDB> tableRow)
+    async Task SelectPaymentRowAction(TableRowClickEventArgs<PaymentRetailDocumentModelDB> tableRow)
     {
         if (CurrentUserSession is null)
         {

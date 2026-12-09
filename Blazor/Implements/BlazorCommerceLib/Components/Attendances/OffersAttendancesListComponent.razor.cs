@@ -30,7 +30,7 @@ public partial class OffersAttendancesListComponent : BlazorBusyComponentBaseAut
     private MudTable<OfferModelDB> table = default!;
 
 
-    async void CreateOfferAction(OfferModelDB sender)
+    async Task CreateOfferAction(OfferModelDB sender)
     {
         await table.ReloadServerData();
         OnExpandCollapseClick();

@@ -54,7 +54,7 @@ public partial class RubricParameterStorageComponent : BlazorBusyComponentBaseMo
         StateHasChanged();
     }
 
-    async void SaveRubric()
+    async Task SaveRubric()
     {
         await SetBusyAsync();
         TResponseModel<int> res = await StoreRepo.SaveParameterAsync(_rubricSelected, KeyStorage, true);

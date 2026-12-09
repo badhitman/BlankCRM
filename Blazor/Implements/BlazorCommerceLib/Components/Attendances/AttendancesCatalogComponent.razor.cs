@@ -24,7 +24,7 @@ public partial class AttendancesCatalogComponent : BlazorBusyComponentBaseAuthMo
     List<RecordsAttendanceModelDB> currentRecords = [];
     bool readyLoadTable = false;
 
-    async void CreateNomenclatureAction(NomenclatureModelDB nom)
+    async Task CreateNomenclatureAction(NomenclatureModelDB nom)
     {
         await tableRef.ReloadServerData();
         OnExpandCollapseClick();
