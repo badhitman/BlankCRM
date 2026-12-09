@@ -125,19 +125,9 @@ public class RabbitClient : IMQStandardClientRPC
         {
             _channel = await _connection.CreateChannelAsync(cancellationToken: tokenOuter);
         }
-        catch (TaskCanceledException ex)
-        {
-            loggerRepo.LogError(ex, null);
-            return default;
-        }
-        catch (OperationCanceledException ex)
-        {
-            loggerRepo.LogError(ex, null);
-            return default;
-        }
         catch (Exception ex)
         {
-            loggerRepo.LogError(ex, null);
+            loggerRepo.LogError(ex, $"{nameof(RabbitClient)}.{nameof(MqRemoteCallAsync)}: {ex.GetType().FullName}");
             return default;
         }
 
@@ -194,19 +184,19 @@ public class RabbitClient : IMQStandardClientRPC
         }
         catch (TaskCanceledException ex)
         {
-            loggerRepo.LogError(ex, null);
+            //loggerRepo.LogError(ex, null);
             await _channel.DisposeAsync();
             return default;
         }
         catch (OperationCanceledException ex)
         {
-            loggerRepo.LogError(ex, null);
+            //loggerRepo.LogError(ex, null);
             await _channel.DisposeAsync();
             return default;
         }
         catch (Exception ex)
         {
-            loggerRepo.LogError(ex, null);
+            loggerRepo.LogError(ex, $"{nameof(RabbitClient)}.{nameof(MqRemoteCallAsync)}: {ex.GetType().FullName}");
             await _channel.DisposeAsync();
             return default;
         }
@@ -243,15 +233,14 @@ public class RabbitClient : IMQStandardClientRPC
             await _channel.DisposeAsync();
             return default;
         }
-        catch (OperationCanceledException ex)
+        catch (OperationCanceledException)
         {
-            loggerRepo.LogError(ex, null);
             await _channel.DisposeAsync();
             return default;
         }
         catch (Exception ex)
         {
-            loggerRepo.LogError(ex, null);
+            loggerRepo.LogError(ex, $"{nameof(RabbitClient)}.{nameof(MqRemoteCallAsync)}: {ex.GetType().FullName}");
             await _channel.DisposeAsync();
             return default;
         }
@@ -281,7 +270,7 @@ public class RabbitClient : IMQStandardClientRPC
             }
             catch (Exception ex)
             {
-                loggerRepo.LogError(ex, null);
+                loggerRepo.LogError(ex, $"{nameof(RabbitClient)}.{nameof(MqRemoteCallAsync)}: {ex.GetType().FullName}");
                 stopwatch.Stop();
                 return default;
             }
