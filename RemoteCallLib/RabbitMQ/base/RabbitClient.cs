@@ -310,6 +310,7 @@ public class RabbitClient : IMQStandardClientRPC
         else if (res_io is null)
             return default;
 
+        await _channel.DisposeAsync();
         return res_io.Response;
 
         MqttClientOptions GetMqttClientOptionsBuilder(KeyValuePair<string, byte[]>? propertyValue)

@@ -183,13 +183,14 @@ public class RabbitMqListenerService<TQueue, TRequest, TResponse>
         };
         LoggerRepo.LogTrace($"BasicConsume QueueName:{QueueName};");
         await _channel.BasicConsumeAsync(QueueName, false, consumer, cancellationToken: stoppingToken);
+        // await _channel.DisposeAsync();
     }
 
     /// <inheritdoc/>
     public override void Dispose()
     {
-        //_channel.Close();
-        //_connection.Close();
+        _channel.Dispose();
+        _connection?.Dispose();
         base.Dispose();
         GC.SuppressFinalize(this);
     }
