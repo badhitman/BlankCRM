@@ -14,11 +14,7 @@ namespace ApiRestService.Controllers;
 /// Организации
 /// </summary>
 [Route("api/[controller]/[action]"), ApiController, ServiceFilter(typeof(UnhandledExceptionAttribute))]
-#if DEBUG
-[AllowAnonymous]
-#else
 [Authorize(Roles = $"{nameof(ExpressApiRolesEnum.OrganizationsReadCommerce)},{nameof(ExpressApiRolesEnum.OrganizationsWriteCommerce)}"), LoggerNolog]
-#endif
 public class OrganizationsController(ICommerceTransmission commRepo) : ControllerBase
 {
     /// <summary>
@@ -60,11 +56,7 @@ public class OrganizationsController(ICommerceTransmission commRepo) : Controlle
     /// Если организация находиться в статусе запроса изменения реквизитов - этот признак обнуляется.
     /// </remarks>
     [HttpPost($"/api/{Routes.ORGANIZATIONS_CONTROLLER_NAME}/{Routes.LEGAL_CONTROLLER_NAME}-{Routes.UPDATE_ACTION_NAME}"), LoggerLog]
-#if DEBUG
-    [AllowAnonymous]
-#else
-[Authorize(Roles = nameof(ExpressApiRolesEnum.OrganizationsWriteCommerce))]
-#endif
+    [Authorize(Roles = nameof(ExpressApiRolesEnum.OrganizationsWriteCommerce))]
     public async Task<ResponseBaseModel> OrganizationSetLegal(OrganizationLegalModel org)
         => await commRepo.OrganizationSetLegalAsync(new() { SenderActionUserId = Roles.System, Payload = org });
 
@@ -75,11 +67,7 @@ public class OrganizationsController(ICommerceTransmission commRepo) : Controlle
     /// Роль: <see cref="ExpressApiRolesEnum.OrganizationsWriteCommerce"/>
     /// </remarks>
     [HttpPost($"/api/{Routes.ORGANIZATIONS_CONTROLLER_NAME}/{Routes.UPDATE_ACTION_NAME}"), LoggerLog]
-#if DEBUG
-    [AllowAnonymous]
-#else
-[Authorize(Roles = nameof(ExpressApiRolesEnum.OrganizationsWriteCommerce))]
-#endif
+    [Authorize(Roles = nameof(ExpressApiRolesEnum.OrganizationsWriteCommerce))]
     public async Task<TResponseModel<int>> OrganizationUpdate(OrganizationModelDB org)
         => await commRepo.OrganizationUpdateOrCreateAsync(new() { Payload = org, SenderActionUserId = Roles.System });
 
@@ -90,11 +78,7 @@ public class OrganizationsController(ICommerceTransmission commRepo) : Controlle
     /// Роль: <see cref="ExpressApiRolesEnum.OrganizationsWriteCommerce"/>
     /// </remarks>
     [HttpPost($"/api/{Routes.ORGANIZATIONS_CONTROLLER_NAME}/{Routes.OFFICE_CONTROLLER_NAME}-{Routes.UPDATE_ACTION_NAME}"), LoggerLog]
-#if DEBUG
-    [AllowAnonymous]
-#else
-[Authorize(Roles = nameof(ExpressApiRolesEnum.OrganizationsWriteCommerce))]
-#endif
+    [Authorize(Roles = nameof(ExpressApiRolesEnum.OrganizationsWriteCommerce))]
     public async Task<TResponseModel<int>> OfficeOrganizationUpdate(AddressOrganizationBaseModel req)
         => await commRepo.OfficeOrganizationUpdateOrCreateAsync(new()
         {

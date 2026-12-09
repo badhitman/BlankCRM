@@ -152,7 +152,7 @@ public static partial class GlobalTools
         if (process is null)
             return SharedLib.GlobalStaticConstantsRoutes.Routes.NULL_CONTROLLER_NAME;
 
-        process.WaitForExit();
+        process.WaitForExit(TimeSpan.FromSeconds(60));
         return process.StandardOutput.ReadToEnd();
     }
 
