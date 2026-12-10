@@ -29,17 +29,17 @@ public class RabbitMqListenerService<TQueue, TRequest, TResponse>
     where TQueue : IResponseReceive<TRequest?, TResponse>
     where TResponse : new()
 {
-    readonly RabbitMQ.Client.ConnectionFactory factoryConnection;
+    readonly ConnectionFactory FactoryConnectionRepo;
     readonly ILogger<RabbitMqListenerService<TQueue, TRequest, TResponse>> LoggerRepo;
-    readonly IServiceProvider _servicesProvider;
-    IConnection? _connection;
+    readonly IServiceProvider ServicesProviderRepo;
+    IConnection _connection = default!;
     IChannel _channel = default!;
-    IMQStandardClientExtRPC _mqttRepo;
+    IMQStandardClientExtRPC MQTTRepo;
     /// <summary>
     /// Параметры ответной очереди
     /// </summary>
 
-    readonly IOptions<RabbitMQConfigModel> rabbitConf;
+    readonly IOptions<RabbitMQConfigModel> RabbitConfig;
     static Dictionary<string, object>? QueueListenerArguments;
 
     Type? _queueType;
@@ -52,61 +52,60 @@ public class RabbitMqListenerService<TQueue, TRequest, TResponse>
     /// <summary>
     /// Имя очереди MQ
     /// </summary>
-    public string QueueName { get { _queueName ??= TQueue.QueueName.Replace("\\", "/"); return _queueName; } }
+    public string QueueName
+    {
+        get
+        {
+            _queueName ??= TQueue.QueueName.Replace("\\", "/");
+            return _queueName;
+        }
+    }
 
     /// <inheritdoc/>
     public RabbitMqListenerService(
-        RabbitMQ.Client.ConnectionFactory _factoryConnection,
+        ConnectionFactory factoryConnection,
         IServiceProvider servicesProvider,
         IMQStandardClientExtRPC mqttRepo,
-        IOptions<RabbitMQConfigModel> _rabbitConf,
+        IOptions<RabbitMQConfigModel> rabbitConf,
         ILogger<RabbitMqListenerService<TQueue, TRequest, TResponse>> loggerRepo)
     {
-        factoryConnection = _factoryConnection;
-        _mqttRepo = mqttRepo;
-        rabbitConf = _rabbitConf;
+        FactoryConnectionRepo = factoryConnection;
+        MQTTRepo = mqttRepo;
+        RabbitConfig = rabbitConf;
         LoggerRepo = loggerRepo;
-        _servicesProvider = servicesProvider;
+        ServicesProviderRepo = servicesProvider;
         if (QueueListenerArguments is null)
         {
             QueueListenerArguments = new() { { "x-queue-type", "quorum" } };
 
-            if (rabbitConf.Value.ListenerMessageTTL.HasValue && rabbitConf.Value.ListenerMessageTTL.Value > 0)
-                QueueListenerArguments.Add("x-message-ttl", rabbitConf.Value.ListenerMessageTTL.Value);
+            if (RabbitConfig.Value.ListenerMessageTTL.HasValue && RabbitConfig.Value.ListenerMessageTTL.Value > 0)
+                QueueListenerArguments.Add("x-message-ttl", RabbitConfig.Value.ListenerMessageTTL.Value);
 
-            if (rabbitConf.Value.ListenerConsumerTimeout.HasValue && rabbitConf.Value.ListenerConsumerTimeout.Value > 0)
-                QueueListenerArguments.Add("x-consumer-timeout", rabbitConf.Value.ListenerConsumerTimeout.Value);
+            if (RabbitConfig.Value.ListenerConsumerTimeout.HasValue && RabbitConfig.Value.ListenerConsumerTimeout.Value > 0)
+                QueueListenerArguments.Add("x-consumer-timeout", RabbitConfig.Value.ListenerConsumerTimeout.Value);
         }
 
-        LoggerRepo.LogTrace($"factory: host:{rabbitConf.Value.HostName}; username:{rabbitConf.Value.UserName};");
+        LoggerRepo.LogTrace($"factory: host:{RabbitConfig.Value.HostName}; username:{RabbitConfig.Value.UserName};");
     }
 
     /// <inheritdoc/>
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
-        using IServiceScope scope = _servicesProvider.CreateScope();
-        IResponseReceive<TRequest?, TResponse> receiveService = scope.ServiceProvider.GetServices<IResponseReceive<TRequest?, TResponse>>().First(o => o.GetType() == QueueType);
-        _connection ??= await factoryConnection.CreateConnectionAsync(stoppingToken);
-
-        if (!_connection.IsOpen)
-        {
-            await _connection.DisposeAsync();
-            _connection = await factoryConnection.CreateConnectionAsync(stoppingToken);
-        }
-
+        _connection ??= await FactoryConnectionRepo.CreateConnectionAsync(stoppingToken);
         _channel = await _connection.CreateChannelAsync(cancellationToken: stoppingToken);
 
         await _channel.QueueDeclareAsync(queue: QueueName, durable: true, exclusive: false, autoDelete: false, arguments: QueueListenerArguments!, cancellationToken: stoppingToken);
-        await _channel.BasicQosAsync(prefetchSize: 0, prefetchCount: 1, global: false, cancellationToken: stoppingToken);
+        //await _channel.BasicQosAsync(prefetchSize: 0, prefetchCount: 1, global: false, cancellationToken: stoppingToken);
+
+        using IServiceScope scope = ServicesProviderRepo.CreateScope();
+        IResponseReceive<TRequest?, TResponse> receiveService = scope.ServiceProvider.GetServices<IResponseReceive<TRequest?, TResponse>>().First(o => o.GetType() == QueueType);
 
         stoppingToken.ThrowIfCancellationRequested();
-        TResponseMQModel<TResponse> answer = new()
-        {
-            StartedServer = DateTime.UtcNow,
-        };
+        TResponseMQModel<TResponse> answer;
         AsyncEventingBasicConsumer consumer = new(_channel);
         consumer.ReceivedAsync += async (ch, ea) =>
         {
+            answer = new() { StartedServer = DateTime.UtcNow };
             TRequest? sr;
             BasicProperties properties = new()
             {
@@ -135,8 +134,7 @@ public class RabbitMqListenerService<TQueue, TRequest, TResponse>
                 try
                 {
                     string jsonRawAnswer = JsonConvert.SerializeObject(answer, Formatting.Indented, GlobalStaticConstants.JsonSerializerSettings);
-                    //
-                    await _mqttRepo.MqRemoteSendAsync(ea.BasicProperties.ReplyTo, jsonRawAnswer);
+                    await MQTTRepo.MqRemoteSendAsync(ea.BasicProperties.ReplyTo, jsonRawAnswer);
                 }
                 catch (Exception ex)
                 {
@@ -155,8 +153,8 @@ public class RabbitMqListenerService<TQueue, TRequest, TResponse>
                 await _channel.BasicAckAsync(ea.DeliveryTag, false, cancellationToken: stoppingToken);
             }
 #else
-                try
-                {
+            try
+            {
                 sr = System.Text.Json.JsonSerializer.Deserialize<TRequest?>(ea.Body.ToArray());
                 answer.Response = await receiveService.ResponseHandleActionAsync(sr);
             }
@@ -183,8 +181,6 @@ public class RabbitMqListenerService<TQueue, TRequest, TResponse>
         };
         LoggerRepo.LogTrace($"BasicConsume QueueName:{QueueName};");
         await _channel.BasicConsumeAsync(QueueName, false, consumer, cancellationToken: stoppingToken);
-        answer = new() { StartedServer = DateTime.UtcNow, };
-        // await _channel.DisposeAsync();
     }
 
     /// <inheritdoc/>

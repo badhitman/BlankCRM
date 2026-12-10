@@ -115,7 +115,6 @@ public static partial class SystemExtensions
             return new RabbitClient(
                 provider.GetRequiredService<IOptions<RabbitMQConfigModel>>(),
                 provider.GetRequiredService<ILogger<RabbitClient>>(),
-                //provider.GetRequiredService<ITraceRabbitActionsServiceTransmission>(),
                 _confMQTT,
                 appName);
         }

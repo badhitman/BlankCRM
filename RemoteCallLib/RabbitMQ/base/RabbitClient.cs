@@ -25,10 +25,10 @@ public class RabbitClient : IMQStandardClientRPC
 {
     readonly RabbitMQConfigModel RabbitConfigRepo;
     readonly ConnectionFactory factory;
+    static IConnection? _connection;
     readonly ILogger<RabbitClient> loggerRepo;
     readonly MqttClientFactory mqttFactoryCLI = new();
     readonly RealtimeMQTTClientConfigModel MQConfigRepo;
-    IConnection? _connection;
     readonly string AppName;
 
     /// <summary>
@@ -125,6 +125,14 @@ public class RabbitClient : IMQStandardClientRPC
         {
             _channel = await _connection.CreateChannelAsync(cancellationToken: tokenOuter);
         }
+        catch (TaskCanceledException)
+        {
+            return default;
+        }
+        catch (OperationCanceledException)
+        {
+            return default;
+        }
         catch (Exception ex)
         {
             loggerRepo.LogError(ex, $"{nameof(RabbitClient)}.{nameof(MqRemoteCallAsync)}: {ex.GetType().FullName}");
@@ -184,13 +192,11 @@ public class RabbitClient : IMQStandardClientRPC
         }
         catch (TaskCanceledException)
         {
-            //loggerRepo.LogError(ex, null);
             await _channel.DisposeAsync();
             return default;
         }
         catch (OperationCanceledException)
         {
-            //loggerRepo.LogError(ex, null);
             await _channel.DisposeAsync();
             return default;
         }
@@ -262,16 +268,18 @@ public class RabbitClient : IMQStandardClientRPC
             }
             catch (TaskCanceledException)
             {
-                loggerRepo.LogDebug($"response for {_replyQueueName}");
+                await _channel.DisposeAsync();
+                stopwatch.Stop();
+                return default;
             }
             catch (OperationCanceledException)
             {
-                //loggerRepo.LogDebug($"response for {_replyQueueName}");
             }
             catch (Exception ex)
             {
                 loggerRepo.LogError(ex, $"{nameof(RabbitClient)}.{nameof(MqRemoteCallAsync)}: {ex.GetType().FullName}");
                 stopwatch.Stop();
+                await _channel.DisposeAsync();
                 return default;
             }
             await _channel.DisposeAsync();
@@ -286,8 +294,11 @@ public class RabbitClient : IMQStandardClientRPC
                 loggerRepo.LogDebug($"Elapsed [{queue}] -> [{_replyQueueName}]: {stopwatch.Elapsed} > {TimeSpan.FromMilliseconds(RabbitConfigRepo.RemoteCallTimeoutMs)}");
         }
         else
+        {
+            await _channel.DisposeAsync();
             return default;
-
+        }
+        await _channel.DisposeAsync();
         activity?.Stop();
 
         if (typeof(T) != typeof(object) && (res_io is null || res_io.Response is null))
@@ -299,7 +310,6 @@ public class RabbitClient : IMQStandardClientRPC
         else if (res_io is null)
             return default;
 
-        await _channel.DisposeAsync();
         return res_io.Response;
 
         MqttClientOptions GetMqttClientOptionsBuilder(KeyValuePair<string, byte[]>? propertyValue)
