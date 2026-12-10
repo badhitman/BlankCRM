@@ -30,7 +30,7 @@ public static partial class SystemExtensions
         string lastDI = di.FullName;
         for (int i = 0; i < 5 && !di.Exists; i++)
         {
-            logger.Debug($"файл секретов не найден (продолжение следует...): {di.FullName}");
+            logger.Info($"файл секретов не найден (продолжение следует...): {di.FullName}");
             secretPath = Path.Combine("..", secretPath);
             di = new(secretPath);
 
@@ -42,10 +42,11 @@ public static partial class SystemExtensions
 
         if (Directory.Exists(secretPath))
         {
+            logger.Info($"поиск секретов в директории: {secretPath}");
             foreach (string secret in Directory.GetFiles(secretPath, $"*.json"))
             {
                 string path_load = Path.GetFullPath(secret);
-                logger.Debug($"!secret load: {path_load}");
+                logger.Warn($"!secret load: {path_load}");
                 confManager.AddJsonFile(path_load, optional: true, reloadOnChange: false);
             }
         }
@@ -56,8 +57,8 @@ public static partial class SystemExtensions
     /// <inheritdoc/>
     public static string ReadBaseOptions(this ConfigurationManager confManager, string[] args, string dotnetEnvironment, string prefixSecrets = "")
     {
-        logger.Warn($"init main: {dotnetEnvironment}");
         string _modePrefix = Environment.GetEnvironmentVariable(nameof(GlobalStaticConstantsTransmission.TransmissionQueueNamePrefix)) ?? "";
+        logger.Warn($"init main: dotnet-env:[{dotnetEnvironment}] prefix-secrets:[{prefixSecrets}] mode-prefix:[{_modePrefix}]");
         if (!string.IsNullOrWhiteSpace(_modePrefix) && !GlobalStaticConstantsTransmission.TransmissionQueueNamePrefix.EndsWith(_modePrefix))
         {
             GlobalStaticConstantsTransmission.TransmissionQueueNamePrefix += _modePrefix.Trim();
@@ -70,11 +71,16 @@ public static partial class SystemExtensions
         confManager.SetBasePath(currentDirName);
         string path_load = Path.Combine(currentDirName, "appsettings.json");
         if (Path.Exists(path_load))
+        {
             confManager.AddJsonFile(path_load, optional: true, reloadOnChange: false);
-
+            logger.Warn($"load config: {path_load}");
+        }
         path_load = Path.Combine(currentDirName, $"appsettings.{dotnetEnvironment}.json");
         if (Path.Exists(path_load))
+        {
             confManager.AddJsonFile(path_load, optional: true, reloadOnChange: false);
+            logger.Warn($"load config: {path_load}");
+        }
         else
             logger.Debug($"отсутствует: {path_load}");
 
