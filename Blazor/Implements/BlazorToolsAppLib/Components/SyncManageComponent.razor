@@ -114,7 +114,7 @@
     {
         <div class="card mb-2">
             <div class="card-body">
-                <MudTable Items="@forDelete.OrderBy(x => x.ScopeName)" Dense Hover Bordered Striped Filter="new Func<ToolsFilesResponseModel,bool>(FilterFunc1)">
+                <MudTable Items="@forDelete.OrderBy(x => x.ScopeName)" Dense Hover Bordered Striped Filter="new Func<ToolsFilesResponseModel, bool>(FilterFunc1)">
                     <ToolBarContent>
                         <MudText Typo="Typo.h6">Удаление файлов (@forDelete.Length шт. @GlobalToolsStandard.SizeDataAsString(forDelete.Sum(x => x.Size))):</MudText>
                         <MudSpacer />
@@ -147,7 +147,7 @@
     {
         <div class="card mb-2">
             <div class="card-body">
-                <MudTable Items="@forUpdateOrAdd.OrderBy(x => x.ScopeName)" Dense Hover Bordered Striped Filter="new Func<ToolsFilesResponseModel,bool>(FilterFunc1)">
+                <MudTable Items="@forUpdateOrAdd.OrderBy(x => x.ScopeName)" Dense Hover Bordered Striped Filter="new Func<ToolsFilesResponseModel, bool>(FilterFunc1)">
                     <ToolBarContent>
                         <MudText Typo="Typo.h6">
                             Изменения файлов
@@ -172,7 +172,9 @@
                             _remoteMdSize = _remoteMd is null ? "" : GlobalToolsStandard.SizeDataAsString(_remoteMd.Size);
                         }
                         <MudTd DataLabel="SafeScopeName">@context.SafeScopeName</MudTd>
-                        <MudTd DataLabel="Hash">@($"L[{_localMd?.Size} {_localMd?.Hash}] R[{(_remoteMd is null ? "новый" : $"{_remoteMd.Size} {_remoteMd.Hash}")}]")</MudTd>
+                        <MudTd DataLabel="Hash" Class="@(_remoteMd is null ? "text-bg-primary" : "")">
+                            @($"L[{_localMd?.Size} {_localMd?.Hash}] R[{(_remoteMd is null ? "новый" : $"{_remoteMd.Size} {_remoteMd.Hash}")}]")
+                        </MudTd>
                         <MudTd DataLabel="Size">@GlobalToolsStandard.SizeDataAsString(context.Size)</MudTd>
                     </RowTemplate>
                     <PagerContent>
