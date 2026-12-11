@@ -55,7 +55,7 @@ server {
  server {
  	listen 443 ssl;
  	listen [::]:443 ssl;
-	server_name stage.api.iq-s.pro www.stage.api.iq-s.pro;
+	server_name api.stage.iq-s.pro www.api.stage.iq-s.pro;
 	ssl_certificate /etc/ssl/sites/iq-s.pro.crt;
 	ssl_certificate_key /etc/ssl/sites/iq-s.pro.key;
  	large_client_header_buffers 4 128k;
