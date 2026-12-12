@@ -100,7 +100,6 @@ public class RabbitMqListenerService<TQueue, TRequest, TResponse>
         using IServiceScope scope = ServicesProviderRepo.CreateScope();
         IResponseReceive<TRequest?, TResponse> receiveService = scope.ServiceProvider.GetServices<IResponseReceive<TRequest?, TResponse>>().First(o => o.GetType() == QueueType);
 
-        stoppingToken.ThrowIfCancellationRequested();
         TResponseMQModel<TResponse> answer;
         AsyncEventingBasicConsumer consumer = new(_channel);
         consumer.ReceivedAsync += async (ch, ea) =>
@@ -127,31 +126,31 @@ public class RabbitMqListenerService<TQueue, TRequest, TResponse>
                 LoggerRepo.LogError(ex, $"Ошибка выполнения удалённой команды: {QueueName}");
             }
 
+            if (string.IsNullOrWhiteSpace(ea.BasicProperties.ReplyTo))
+            {
+                await _channel.BasicAckAsync(ea.DeliveryTag, false, cancellationToken: stoppingToken);
+                return;
+            }
+
             answer.FinalizedServer = DateTime.UtcNow;
 
-            if (!string.IsNullOrWhiteSpace(ea.BasicProperties.ReplyTo))
+            try
             {
-                try
-                {
-                    string jsonRawAnswer = JsonConvert.SerializeObject(answer, Formatting.Indented, GlobalStaticConstants.JsonSerializerSettings);
-                    await MQTTRepo.MqRemoteSendAsync(ea.BasicProperties.ReplyTo, jsonRawAnswer);
-                }
-                catch (Exception ex)
-                {
-                    LoggerRepo.LogError(ex, "bus answer error");
-                    ResponseBaseModel _rbm = new();
-                    _rbm.Messages.InjectException(ex);
-                    await _channel.BasicPublishAsync(exchange: "", routingKey: ea.BasicProperties.ReplyTo, mandatory: true, basicProperties: properties, body: Encoding.UTF8.GetBytes(JsonConvert.SerializeObject(_rbm)), cancellationToken: stoppingToken);
-                }
-                finally
-                {
-                    await _channel.BasicAckAsync(ea.DeliveryTag, false, cancellationToken: stoppingToken);
-                }
+                string jsonRawAnswer = JsonConvert.SerializeObject(answer, Formatting.Indented, GlobalStaticConstants.JsonSerializerSettings);
+                await MQTTRepo.MqRemoteSendAsync(ea.BasicProperties.ReplyTo, jsonRawAnswer);
             }
-            else
+            catch (Exception ex)
+            {
+                LoggerRepo.LogError(ex, "bus answer error");
+                ResponseBaseModel _rbm = new();
+                _rbm.Messages.InjectException(ex);
+                await _channel.BasicPublishAsync(exchange: "", routingKey: ea.BasicProperties.ReplyTo, mandatory: true, basicProperties: properties, body: Encoding.UTF8.GetBytes(JsonConvert.SerializeObject(_rbm)), cancellationToken: stoppingToken);
+            }
+            finally
             {
                 await _channel.BasicAckAsync(ea.DeliveryTag, false, cancellationToken: stoppingToken);
             }
+
 #else
             try
             {
@@ -179,7 +178,7 @@ public class RabbitMqListenerService<TQueue, TRequest, TResponse>
                 await _channel.BasicAckAsync(ea.DeliveryTag, false);
 #endif
         };
-        LoggerRepo.LogTrace($"BasicConsume QueueName:{QueueName};");
+
         await _channel.BasicConsumeAsync(QueueName, false, consumer, cancellationToken: stoppingToken);
     }
 
