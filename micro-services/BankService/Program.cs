@@ -4,13 +4,8 @@
 
 using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.Hosting;
-using Microsoft.Extensions.Options;
-using System.Diagnostics.Metrics;
 using NLog.Extensions.Logging;
-using OpenTelemetry.Metrics;
-using OpenTelemetry.Trace;
 using Newtonsoft.Json;
-using OpenTelemetry;
 using RemoteCallLib;
 using BankService;
 using System.Text;
