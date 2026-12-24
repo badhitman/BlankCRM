@@ -29,10 +29,10 @@ public class RabbitMqListenerService<TQueue, TRequest, TResponse>
     where TQueue : IResponseReceive<TRequest?, TResponse>
     where TResponse : new()
 {
-    readonly ConnectionFactory FactoryConnectionRepo;
+    readonly ConnectionWrapperRabbitMQ ConnectionBindRepo;
     readonly ILogger<RabbitMqListenerService<TQueue, TRequest, TResponse>> LoggerRepo;
     readonly IServiceProvider ServicesProviderRepo;
-    IConnection _connection = default!;
+
     IChannel _channel = default!;
     IMQStandardClientExtRPC MQTTRepo;
     /// <summary>
@@ -63,13 +63,13 @@ public class RabbitMqListenerService<TQueue, TRequest, TResponse>
 
     /// <inheritdoc/>
     public RabbitMqListenerService(
-        ConnectionFactory factoryConnection,
+        ConnectionWrapperRabbitMQ connectionBind,
         IServiceProvider servicesProvider,
         IMQStandardClientExtRPC mqttRepo,
         IOptions<RabbitMQConfigModel> rabbitConf,
         ILogger<RabbitMqListenerService<TQueue, TRequest, TResponse>> loggerRepo)
     {
-        FactoryConnectionRepo = factoryConnection;
+        ConnectionBindRepo = connectionBind;
         MQTTRepo = mqttRepo;
         RabbitConfig = rabbitConf;
         LoggerRepo = loggerRepo;
@@ -91,7 +91,7 @@ public class RabbitMqListenerService<TQueue, TRequest, TResponse>
     /// <inheritdoc/>
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
-        _connection ??= await FactoryConnectionRepo.CreateConnectionAsync(stoppingToken);
+        IConnection _connection = await ConnectionBindRepo.GetSingletonConnection(stoppingToken);
         _channel = await _connection.CreateChannelAsync(cancellationToken: stoppingToken);
 
         await _channel.QueueDeclareAsync(queue: QueueName, durable: true, exclusive: false, autoDelete: false, arguments: QueueListenerArguments!, cancellationToken: stoppingToken);
@@ -186,7 +186,7 @@ public class RabbitMqListenerService<TQueue, TRequest, TResponse>
     public override void Dispose()
     {
         _channel.Dispose();
-        _connection?.Dispose();
+        ConnectionBindRepo.Dispose();
         base.Dispose();
         GC.SuppressFinalize(this);
     }

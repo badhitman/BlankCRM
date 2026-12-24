@@ -17,7 +17,7 @@ namespace KladrService;
 
 public class Program
 {
-    public static void Main(string[] args)
+    public static async Task Main(string[] args)
     {
         RealtimeMQTTClientConfigModel _confMQTT = RealtimeMQTTClientConfigModel.BuildEmpty();
         Console.OutputEncoding = Encoding.UTF8;
@@ -80,6 +80,11 @@ public class Program
         });
 
         IHost host = builder.Build();
+
+        await host.Services
+            .GetRequiredService<ConnectionWrapperRabbitMQ>()
+            .GetSingletonConnection();
+
         host.Run();
     }
 }

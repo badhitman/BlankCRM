@@ -131,6 +131,10 @@ public class Program
             wc_main.Update(wc_remote);
         }
 
+        await app.Services
+            .GetRequiredService<ConnectionWrapperRabbitMQ>()
+            .GetSingletonConnection();
+
         app.Run();
     }
 }

@@ -128,6 +128,11 @@ public class Program
         builder.Services.OTelRegister(appName, ["Microsoft.AspNetCore.Hosting","Microsoft.AspNetCore.Server.Kestrel"]);
         
         WebApplication app = builder.Build();
+
+        await app.Services
+            .GetRequiredService<ConnectionWrapperRabbitMQ>()
+            .GetSingletonConnection();
+
         app.UseRouting();
 
 #pragma warning disable ASP0014 // Suggest using top level route registrations

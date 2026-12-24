@@ -92,6 +92,11 @@ public class Program
         builder.Services.OTelRegister(appName, ["Microsoft.AspNetCore.Hosting"]);
 
         IHost app = builder.Build();
+
+        await app.Services
+            .GetRequiredService<ConnectionWrapperRabbitMQ>()
+            .GetSingletonConnection();
+
         await app.RunAsync();
     }
 }

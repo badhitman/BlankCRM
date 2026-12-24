@@ -4,15 +4,10 @@
 
 using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.Hosting;
-using Microsoft.Extensions.Options;
-using System.Diagnostics.Metrics;
 using NLog.Extensions.Logging;
-using OpenTelemetry.Metrics;
-using OpenTelemetry.Trace;
 using CommerceService;
 using Newtonsoft.Json;
 using RemoteCallLib;
-using OpenTelemetry;
 using ServicesLib;
 using System.Text;
 using SharedLib;
@@ -92,5 +87,9 @@ builder.Services.CommerceRegisterMqListeners();
 builder.Services.OTelRegister(appName, ["Microsoft.AspNetCore.Hosting"]);
 
 IHost host = builder.Build();
+
+await host.Services
+    .GetRequiredService<ConnectionWrapperRabbitMQ>()
+    .GetSingletonConnection();
 
 host.Run();

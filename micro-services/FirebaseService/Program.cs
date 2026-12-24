@@ -25,7 +25,7 @@ public class Program
     /// <summary>
     /// Main
     /// </summary>
-    public static void Main(string[] args)
+    public static async Task Main(string[] args)
     {
         RealtimeMQTTClientConfigModel _confMQTT = RealtimeMQTTClientConfigModel.BuildEmpty();
         Console.OutputEncoding = Encoding.UTF8;
@@ -92,6 +92,11 @@ public class Program
         builder.Services.OTelRegister(appName, ["Microsoft.AspNetCore.Hosting"]);
         
         IHost host = builder.Build();
+
+        await host.Services
+            .GetRequiredService<ConnectionWrapperRabbitMQ>()
+            .GetSingletonConnection();
+
         host.Run();
     }
 }

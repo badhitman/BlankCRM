@@ -87,6 +87,10 @@ builder.Services.OTelRegister(appName, ["Microsoft.AspNetCore.Hosting"]);
 
 IHost host = builder.Build();
 
+await host.Services
+    .GetRequiredService<ConnectionWrapperRabbitMQ>()
+    .GetSingletonConnection();
+
 //JobManager.Initialize();
 //JobManager.JobException += JobManager_JobException;
 //JobManager.JobStart += JobManager_JobStart;

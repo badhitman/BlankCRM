@@ -97,6 +97,7 @@ public static partial class SystemExtensions
     /// <inheritdoc/>
     public static IServiceCollection InitBus(this IServiceCollection services, RealtimeMQTTClientConfigModel _confMQTT, string appName)
     {
+        services.AddSingleton<ConnectionWrapperRabbitMQ>();
         services.AddSingleton<RabbitMQ.Client.ConnectionFactory>(sp =>
         {
             IOptions<RabbitMQConfigModel> rabbitConf = sp.GetRequiredService<IOptions<RabbitMQConfigModel>>();
@@ -122,6 +123,7 @@ public static partial class SystemExtensions
                 provider.GetRequiredService<IOptions<RabbitMQConfigModel>>(),
                 provider.GetRequiredService<ILogger<RabbitClient>>(),
                 _confMQTT,
+                provider.GetRequiredService<ConnectionWrapperRabbitMQ>(),
                 appName);
         }
     }

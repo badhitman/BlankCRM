@@ -24,8 +24,7 @@ namespace RemoteCallLib;
 public class RabbitClient : IMQStandardClientRPC
 {
     readonly RabbitMQConfigModel RabbitConfigRepo;
-    readonly ConnectionFactory factory;
-    static IConnection? _connection;
+    readonly ConnectionWrapperRabbitMQ ConnectionBindRepo;
     readonly ILogger<RabbitClient> loggerRepo;
     readonly MqttClientFactory mqttFactoryCLI = new();
     readonly RealtimeMQTTClientConfigModel MQConfigRepo;
@@ -51,8 +50,10 @@ public class RabbitClient : IMQStandardClientRPC
         IOptions<RabbitMQConfigModel> rabbitConf,
         ILogger<RabbitClient> _loggerRepo,
         RealtimeMQTTClientConfigModel _MQConfigRepo,
+        ConnectionWrapperRabbitMQ connectionBind,
         string appName)
     {
+        ConnectionBindRepo = connectionBind;
         MQConfigRepo = _MQConfigRepo;
         AppName = appName;
         loggerRepo = _loggerRepo;
@@ -82,15 +83,6 @@ public class RabbitClient : IMQStandardClientRPC
             if (rabbitConf.Value.ResponseConsumerTimeout.HasValue && rabbitConf.Value.ResponseConsumerTimeout.Value > 0)
                 ResponseQueueArguments.Add("x-consumer-timeout", rabbitConf.Value.ResponseConsumerTimeout.Value);
         }
-
-        factory = new()
-        {
-            ClientProvidedName = RabbitConfigRepo.ClientProvidedName,
-            HostName = RabbitConfigRepo.HostName,
-            Port = RabbitConfigRepo.Port,
-            UserName = RabbitConfigRepo.UserName,
-            Password = RabbitConfigRepo.Password,
-        };
     }
 
     /// <inheritdoc/>
@@ -119,7 +111,7 @@ public class RabbitClient : IMQStandardClientRPC
 
         TResponseMQModel<T?>? res_io = null;
         Stopwatch stopwatch = new();
-        _connection ??= await factory.CreateConnectionAsync(cancellationToken: CancellationToken.None);
+        IConnection _connection = await ConnectionBindRepo.GetSingletonConnection(tokenOuter);
         IChannel _channel;
         try
         {

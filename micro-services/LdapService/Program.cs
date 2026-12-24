@@ -6,7 +6,7 @@ namespace LdapService;
 
 public class Program
 {
-    public static void Main(string[] args)
+    public static async Task Main(string[] args)
     {
         Console.OutputEncoding = Encoding.UTF8;
         var builder = Host.CreateApplicationBuilder(args);
@@ -19,7 +19,12 @@ public class Program
             //.AddSingleton<ITraceRabbitActionsServiceTransmission, TraceRabbitActionsTransmission>()
             ;
 
-        var host = builder.Build();
+        IHost host = builder.Build();
+
+        await host.Services
+            .GetRequiredService<ConnectionWrapperRabbitMQ>()
+            .GetSingletonConnection();
+
         host.Run();
     }
 }

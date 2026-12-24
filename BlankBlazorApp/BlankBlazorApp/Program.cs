@@ -279,4 +279,8 @@ catch (Exception ex)
 }
 #endif
 
+await app.Services
+    .GetRequiredService<ConnectionWrapperRabbitMQ>()
+    .GetSingletonConnection();
+
 app.Run();

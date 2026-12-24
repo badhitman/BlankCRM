@@ -179,6 +179,10 @@ public class Program
 #endif
         }
 
+        await app.Services
+            .GetRequiredService<ConnectionWrapperRabbitMQ>()
+            .GetSingletonConnection();
+
         await app.RunAsync();
     }
 }

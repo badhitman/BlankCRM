@@ -120,6 +120,10 @@ public class Program
                 wc_main.Update(wc_remote.BaseUri);
         }
 
+        await app.Services
+            .GetRequiredService<ConnectionWrapperRabbitMQ>()
+            .GetSingletonConnection();
+
         await app.RunAsync();
     }
 }

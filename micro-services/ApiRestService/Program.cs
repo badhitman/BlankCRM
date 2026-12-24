@@ -144,6 +144,10 @@ builder.Services.AddSwaggerGenNewtonsoftSupport();
 
 WebApplication app = builder.Build();
 
+await app.Services
+    .GetRequiredService<ConnectionWrapperRabbitMQ>()
+    .GetSingletonConnection();
+
 app.MapDefaultEndpoints();
 app.UseStaticFiles();
 app.MapOpenApi();

@@ -94,4 +94,8 @@ using (IServiceScope ss = host.Services.CreateScope())
     wc_main.Value.WebConfig = await webRemoteCall.GetWebConfigAsync();
 }
 
+await host.Services
+    .GetRequiredService<ConnectionWrapperRabbitMQ>()
+    .GetSingletonConnection();
+
 host.Run();
