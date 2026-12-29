@@ -34,11 +34,11 @@ public class RetailTransmissionRabbit([FromKeyedServices(nameof(RabbitClient))] 
     #region Rows for retail order (document)
     /// <inheritdoc/>
     public async Task<DocumentNewVersionResponseModel> CreateRowRetailDocumentAsync(TAuthRequestStandardModel<RowOfRetailOrderDocumentModelDB> req, CancellationToken token = default)
-        => await rabbitClient.MqRemoteCallAsync<DocumentNewVersionResponseModel>(TransmissionQueues.CreateRowDocumentRetailReceive, req, token: token) ?? new();
+        => await rabbitClient.MqRemoteCallAsync<DocumentNewVersionResponseModel>(TransmissionQueues.CreateRowDocumentRetailReceive, req, headers: new Dictionary<string, object?>() { { nameof(DocumentRetailModelDB), req.Payload?.OrderId } }, token: token) ?? new();
 
     /// <inheritdoc/>
     public async Task<TResponseModel<Guid?>> UpdateRowRetailDocumentAsync(TAuthRequestStandardModel<RowOfRetailOrderDocumentModelDB> req, CancellationToken token = default)
-        => await rabbitClient.MqRemoteCallAsync<TResponseModel<Guid?>>(TransmissionQueues.UpdateRowDocumentRetailReceive, req, token: token) ?? new();
+        => await rabbitClient.MqRemoteCallAsync<TResponseModel<Guid?>>(TransmissionQueues.UpdateRowDocumentRetailReceive, req, headers: new Dictionary<string, object?>() { { nameof(DocumentRetailModelDB), req.Payload?.OrderId } }, token: token) ?? new();
 
     /// <inheritdoc/>
     public async Task<TPaginationResponseStandardModel<RowOfRetailOrderDocumentModelDB>> SelectRowsRetailDocumentsAsync(TPaginationRequestStandardModel<SelectRowsRetailDocumentsRequestModel> req, CancellationToken token = default)
@@ -52,11 +52,11 @@ public class RetailTransmissionRabbit([FromKeyedServices(nameof(RabbitClient))] 
     #region Statuses (of order`s document)
     /// <inheritdoc/>
     public async Task<DocumentNewVersionResponseModel> CreateOrderStatusDocumentAsync(TAuthRequestStandardModel<OrderStatusRetailDocumentModelDB> req, CancellationToken token = default)
-        => await rabbitClient.MqRemoteCallAsync<DocumentNewVersionResponseModel>(TransmissionQueues.CreateOrderStatusDocumentRetailReceive, req, token: token) ?? new();
+        => await rabbitClient.MqRemoteCallAsync<DocumentNewVersionResponseModel>(TransmissionQueues.CreateOrderStatusDocumentRetailReceive, req, headers: new Dictionary<string, object?>() { { nameof(DocumentRetailModelDB), req.Payload?.OrderDocumentId } }, token: token) ?? new();
 
     /// <inheritdoc/>
     public async Task<TResponseModel<Guid?>> UpdateOrderStatusDocumentAsync(TAuthRequestStandardModel<OrderStatusRetailDocumentModelDB> req, CancellationToken token = default)
-        => await rabbitClient.MqRemoteCallAsync<TResponseModel<Guid?>>(TransmissionQueues.UpdateOrderStatusDocumentRetailReceive, req, token: token) ?? new();
+        => await rabbitClient.MqRemoteCallAsync<TResponseModel<Guid?>>(TransmissionQueues.UpdateOrderStatusDocumentRetailReceive, req, headers: new Dictionary<string, object?>() { { nameof(DocumentRetailModelDB), req.Payload?.OrderDocumentId } }, token: token) ?? new();
 
     /// <inheritdoc/>
     public async Task<TPaginationResponseStandardModel<OrderStatusRetailDocumentModelDB>> SelectOrderDocumentStatusesAsync(TPaginationRequestStandardModel<SelectOrderStatusesRetailDocumentsRequestModel> req, CancellationToken token = default)
