@@ -121,7 +121,7 @@ public class UsersAuthenticateService(
             kladrTitle: au.KladrTitle,
             kladrCode: au.KladrCode,
             externalUserId: au.ExternalUserId,
-            addressUserComment:au.AddressUserComment)
+            addressUserComment: au.AddressUserComment)
         };
     }
 
@@ -309,6 +309,26 @@ public class UsersAuthenticateService(
         if (currentAppUser is null)
             return new SignInResultResponseModel() { Succeeded = false, Messages = ResponseBaseModel.CreateError($"current user by email '{userEmail}' is null. error {{A19FC284-C437-4CC6-A7D2-C96FC6F6A42F}}").Messages };
 
+        SignInResult sr = await signInManager.PasswordSignInAsync(userEmail, password, isPersistent, lockoutOnFailure: true);
+
+        if (!sr.Succeeded)
+        {
+            if (sr.RequiresTwoFactor)
+            {
+                res.AddError("Error: RequiresTwoFactor");
+                TResponseModel<string> otp = await identityRepo.GenerateToken2FAAsync(currentAppUser.Id, token);
+                return new() { RequiresTwoFactor = true, Messages = res.Messages, UserId = otp.Response };
+            }
+
+            if (sr.IsLockedOut)
+                res.AddError("Ошибка: Учетная запись пользователя заблокирована.");
+
+            if (res.Messages.Count == 0)
+                res.AddError("user login error {7D55A217-6074-4988-8774-74F995F70D18}");
+
+            return res;
+        }
+
         TResponseModel<bool?> globalEnable2FA = await StorageTransmissionRepo.ReadParameterAsync<bool?>(GlobalStaticCloudStorageMetadata.GlobalEnable2FA, token);
         if (globalEnable2FA.Response == true)
         {
@@ -328,26 +348,6 @@ public class UsersAuthenticateService(
         if (user_flush is not null)
         {
             _ = await identityRepo.TryAddRolesToUserAsync(new() { RolesNames = user_flush.SetRoles, UserId = currentAppUser.Id }, token);
-        }
-
-        SignInResult sr = await signInManager.PasswordSignInAsync(userEmail, password, isPersistent, lockoutOnFailure: true);
-
-        if (!sr.Succeeded)
-        {
-            if (sr.RequiresTwoFactor)
-            {
-                res.AddError("Error: RequiresTwoFactor");
-                TResponseModel<string> otp = await identityRepo.GenerateToken2FAAsync(currentAppUser.Id, token);
-                return new() { RequiresTwoFactor = true, Messages = res.Messages, UserId = otp.Response };
-            }
-
-            if (sr.IsLockedOut)
-                res.AddError("Ошибка: Учетная запись пользователя заблокирована.");
-
-            if (res.Messages.Count == 0)
-                res.AddError("user login error {7D55A217-6074-4988-8774-74F995F70D18}");
-
-            return res;
         }
 
         return new()

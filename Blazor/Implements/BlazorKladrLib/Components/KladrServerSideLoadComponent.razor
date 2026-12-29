@@ -30,7 +30,16 @@
                 @_ol @(uploadedFiles.Contains(_ol) ? "[done]" : "")
                 @if (currentFilePart == _ol)
                 {
-                    <sup class="ms-2 text-primary-emphasis">@(Math.Round((double)Parser.CurrentNumRecord / (totalRecordsParts / 100), 2))% of @totalRecordsParts records</sup>
+                    <sup class="ms-2 text-primary-emphasis">
+                        @if (totalRecordsParts > 0)
+                        {
+                            <>@(Math.Round((double)Parser.CurrentNumRecord / (totalRecordsParts / 100), 2))% of @totalRecordsParts records</>
+                        }
+                        else
+                        {
+                            <>0 records</>
+                        }
+                    </sup>
                 }
             </li>
         }

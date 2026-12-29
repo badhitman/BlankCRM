@@ -24,7 +24,8 @@
         <h5 class="card-title">
             Console
             <sup class="size-console-change">
-                <span @onclick="async () => { if (IsLarge) { await ToggleSize(); } }" title="@(IsLarge ? "Large mode is on. Turn on small mode?" : "fine mode is on")" class="@(IsLarge ? "text-secondary" : "text-primary text-decoration-underline")">small</span> | <span @onclick="async () => { if (!IsLarge) { await ToggleSize(); } }" title="@(IsLarge ? "large mode is on" : "small mode is on. turn on large?")" class="@(IsLarge ? "text-primary text-decoration-underline" : "text-secondary")">large</span>
+                <span @onclick="async () => { if (IsLarge) { await ToggleSize(); } }" title="@(IsLarge ? "Large mode is on. Turn on small mode?" : "fine mode is on")" class="@(IsLarge ? "text-secondary text-decoration-underline" : "text-primary")">small</span> |
+                <span @onclick="async () => { if (!IsLarge) { await ToggleSize(); } }" title="@(IsLarge ? "large mode is on" : "small mode is on. turn on large?")" class="@(IsLarge ? "text-primary" : "text-secondary text-decoration-underline")">large</span>
             </sup>
         </h5>
         <h6 class="card-subtitle mb-2 text-body-secondary">Review of requests by status</h6>

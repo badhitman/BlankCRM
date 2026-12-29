@@ -110,7 +110,7 @@ public class RabbitMqListenerService<TQueue, TRequest, TResponse>
             {
                 CorrelationId = ea.BasicProperties.CorrelationId
             };
-#if DEBUG
+            //#if DEBUG
             string content = Encoding.UTF8.GetString(ea.Body.ToArray()).Trim();
             try
             {
@@ -151,32 +151,32 @@ public class RabbitMqListenerService<TQueue, TRequest, TResponse>
                 await _channel.BasicAckAsync(ea.DeliveryTag, false, cancellationToken: stoppingToken);
             }
 
-#else
-            try
-            {
-                sr = System.Text.Json.JsonSerializer.Deserialize<TRequest?>(ea.Body.ToArray());
-                answer.Response = await receiveService.ResponseHandleActionAsync(sr);
-            }
-            catch (Exception ex)
-            {
-                answer.Messages.InjectException(ex);
-                LoggerRepo.LogError(ex, $"Ошибка выполнения удалённой команды: {QueueName}");
-            }
-            answer.FinalizedServer = DateTime.UtcNow;
-            if (!string.IsNullOrWhiteSpace(ea.BasicProperties.ReplyTo))
-            {
-                try
-                {
-                    await _channel.BasicPublishAsync(exchange: "", routingKey: ea.BasicProperties.ReplyTo, mandatory: true, basicProperties: properties, body: System.Text.Json.JsonSerializer.SerializeToUtf8Bytes(answer), cancellationToken: stoppingToken);
-                }
-                finally
-                {
-                    await _channel.BasicAckAsync(ea.DeliveryTag, false);
-                }
-            }
-            else
-                await _channel.BasicAckAsync(ea.DeliveryTag, false);
-#endif
+            //#else
+            //            try
+            //            {
+            //                sr = System.Text.Json.JsonSerializer.Deserialize<TRequest?>(ea.Body.ToArray());
+            //                answer.Response = await receiveService.ResponseHandleActionAsync(sr);
+            //            }
+            //            catch (Exception ex)
+            //            {
+            //                answer.Messages.InjectException(ex);
+            //                LoggerRepo.LogError(ex, $"Ошибка выполнения удалённой команды: {QueueName}");
+            //            }
+            //            answer.FinalizedServer = DateTime.UtcNow;
+            //            if (!string.IsNullOrWhiteSpace(ea.BasicProperties.ReplyTo))
+            //            {
+            //                try
+            //                {
+            //                    await _channel.BasicPublishAsync(exchange: "", routingKey: ea.BasicProperties.ReplyTo, mandatory: true, basicProperties: properties, body: System.Text.Json.JsonSerializer.SerializeToUtf8Bytes(answer), cancellationToken: stoppingToken);
+            //                }
+            //                finally
+            //                {
+            //                    await _channel.BasicAckAsync(ea.DeliveryTag, false);
+            //                }
+            //            }
+            //            else
+            //                await _channel.BasicAckAsync(ea.DeliveryTag, false);
+            //#endif
         };
 
         await _channel.BasicConsumeAsync(QueueName, false, consumer, cancellationToken: stoppingToken);

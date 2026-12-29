@@ -166,6 +166,7 @@ public class RabbitClient : IMQStandardClientRPC
         }
 
         CancellationToken token = cts.Token;
+        tokenOuter.Register(cts.Cancel);
         ManualResetEventSlim mres = new(false);
         BasicProperties properties = new() { AppId = AppName, CorrelationId = correlationId };
         if (waitResponse)
@@ -200,7 +201,7 @@ public class RabbitClient : IMQStandardClientRPC
         }
 
         string request_payload_json = "";
-#if DEBUG
+
         try
         {
             request_payload_json = JsonConvert.SerializeObject(request, Formatting.Indented, GlobalStaticConstants.JsonSerializerSettings);
@@ -213,9 +214,6 @@ public class RabbitClient : IMQStandardClientRPC
         }
 
         byte[] body = request is null ? [] : Encoding.UTF8.GetBytes(request_payload_json);
-#else
-        byte[] body = System.Text.Json.JsonSerializer.SerializeToUtf8Bytes(request, SerializerOptions);
-#endif
 
         try
         {

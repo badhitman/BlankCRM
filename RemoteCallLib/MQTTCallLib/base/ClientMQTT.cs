@@ -49,6 +49,7 @@ public class ClientMQTT(RealtimeMQTTClientConfigModel mqConf, ILogger<ClientMQTT
         CancellationTokenSource cts = new();
         CancellationToken token = cts.Token;
         ManualResetEventSlim mres = new(false);
+        tokenOuter.Register(cts.Cancel);
         string _msg;
         TResponseMQModel<T?>? res_io = null;
         string request_payload_json = "";
