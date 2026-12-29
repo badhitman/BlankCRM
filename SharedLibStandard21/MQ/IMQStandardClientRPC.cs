@@ -2,8 +2,9 @@
 // © https://github.com/badhitman - @FakeGov
 ////////////////////////////////////////////////
 
-using System.Threading.Tasks;
+using System.Collections.Generic;
 using System.Threading;
+using System.Threading.Tasks;
 
 namespace RemoteCallLib;
 
@@ -15,5 +16,5 @@ public interface IMQStandardClientRPC
     /// <summary>
     /// Удалённый вызов метода через MQ
     /// </summary>
-    public Task<T?> MqRemoteCallAsync<T>(string queue, object? request = null, bool waitResponse = true, CancellationToken token = default);
+    public Task<T?> MqRemoteCallAsync<T>(string queue, object? request = null, IDictionary<string, object?>? headers = null, bool waitResponse = true, CancellationToken token = default);
 }

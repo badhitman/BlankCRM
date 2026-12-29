@@ -163,7 +163,7 @@ public class IdentityTransmissionRabbit([FromKeyedServices(nameof(RabbitClient))
 
     /// <inheritdoc/>
     public async Task<ResponseBaseModel> SendEmailAsync(SendEmailRequestModel req, bool waitResponse = true, CancellationToken token = default)
-        => await rabbitClient.MqRemoteCallAsync<ResponseBaseModel>(GlobalStaticConstantsTransmission.TransmissionQueues.SendEmailReceive, req, waitResponse, token) ?? new();
+        => await rabbitClient.MqRemoteCallAsync<ResponseBaseModel>(GlobalStaticConstantsTransmission.TransmissionQueues.SendEmailReceive, req, waitResponse: waitResponse, token: token) ?? new();
 
     /// <inheritdoc/>
     public async Task<TPaginationResponseStandardModel<UserInfoModel>> SelectUsersOfIdentityAsync(TPaginationRequestStandardModel<SimpleBaseRequestModel> req, CancellationToken token = default)
@@ -237,7 +237,7 @@ public class IdentityTransmissionRabbit([FromKeyedServices(nameof(RabbitClient))
 
     /// <inheritdoc/>
     public async Task<ResponseBaseModel> TelegramJoinAccountConfirmTokenFromTelegramAsync(TelegramJoinAccountConfirmModel req, bool waitResponse = true, CancellationToken token = default)
-        => await rabbitClient.MqRemoteCallAsync<ResponseBaseModel>(GlobalStaticConstantsTransmission.TransmissionQueues.TelegramJoinAccountConfirmReceive, req, waitResponse, token) ?? new();
+        => await rabbitClient.MqRemoteCallAsync<ResponseBaseModel>(GlobalStaticConstantsTransmission.TransmissionQueues.TelegramJoinAccountConfirmReceive, req, waitResponse: waitResponse, token: token) ?? new();
 
     /// <inheritdoc/>
     public async Task<ResponseBaseModel> TelegramAccountRemoveTelegramJoinAsync(TelegramAccountRemoveJoinRequestTelegramModel req, CancellationToken token = default)

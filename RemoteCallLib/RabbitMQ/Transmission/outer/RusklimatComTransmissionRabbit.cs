@@ -43,5 +43,5 @@ public class RusklimatComTransmissionRabbit([FromKeyedServices(nameof(RabbitClie
 
     /// <inheritdoc/>
     public async Task<ResponseBaseModel> UpdateProductAsync(ProductRusklimatModelDB req, CancellationToken token = default)
-        => await rabbitClient.MqRemoteCallAsync<ResponseBaseModel>(TransmissionQueues.ProductUpdateRusklimatReceive, req, false, token: token) ?? new();
+        => await rabbitClient.MqRemoteCallAsync<ResponseBaseModel>(TransmissionQueues.ProductUpdateRusklimatReceive, req, waitResponse: false, token: token) ?? new();
 }

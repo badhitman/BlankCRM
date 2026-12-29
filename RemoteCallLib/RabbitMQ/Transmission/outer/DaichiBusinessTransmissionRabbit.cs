@@ -23,11 +23,11 @@ public class DaichiBusinessTransmissionRabbit([FromKeyedServices(nameof(RabbitCl
 
     /// <inheritdoc/>
     public async Task<ResponseBaseModel> ParameterUpdateAsync(ParameterEntryDaichiModelDB req, CancellationToken token = default)
-        => await rabbitClient.MqRemoteCallAsync<ResponseBaseModel>(TransmissionQueues.ParameterUpdateDaichiReceive, req, false, token: token) ?? new();
+        => await rabbitClient.MqRemoteCallAsync<ResponseBaseModel>(TransmissionQueues.ParameterUpdateDaichiReceive, req, waitResponse: false, token: token) ?? new();
 
     /// <inheritdoc/>
     public async Task<ResponseBaseModel> ProductUpdateAsync(ProductDaichiModelDB req, CancellationToken token = default)
-        => await rabbitClient.MqRemoteCallAsync<ResponseBaseModel>(TransmissionQueues.ProductUpdateDaichiReceive, req, false, token: token) ?? new();
+        => await rabbitClient.MqRemoteCallAsync<ResponseBaseModel>(TransmissionQueues.ProductUpdateDaichiReceive, req, waitResponse: false, token: token) ?? new();
 
     /// <inheritdoc/>
     public async Task<TResponseModel<ProductsDaichiBusinessResultModel?>> ProductsGetAsync(ProductsRequestDaichiModel req, CancellationToken token = default)

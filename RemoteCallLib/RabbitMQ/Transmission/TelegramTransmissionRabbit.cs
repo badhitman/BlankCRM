@@ -34,7 +34,7 @@ public class TelegramTransmissionRabbit([FromKeyedServices(nameof(RabbitClient))
 
     /// <inheritdoc/>
     public async Task<TResponseModel<MessageComplexIdsModel>> ForwardMessageTelegramAsync(ForwardMessageTelegramBotModel message, bool waitResponse = true, CancellationToken token = default)
-        => await rabbitClient.MqRemoteCallAsync<TResponseModel<MessageComplexIdsModel>>(GlobalStaticConstantsTransmission.TransmissionQueues.ForwardTextMessageTelegramReceive, message, waitResponse, token) ?? new();
+        => await rabbitClient.MqRemoteCallAsync<TResponseModel<MessageComplexIdsModel>>(GlobalStaticConstantsTransmission.TransmissionQueues.ForwardTextMessageTelegramReceive, message, waitResponse: waitResponse, token: token) ?? new();
 
     /// <inheritdoc/>
     public async Task<TResponseModel<UserTelegramBaseModel>> AboutBotAsync(CancellationToken token = default)
@@ -54,21 +54,21 @@ public class TelegramTransmissionRabbit([FromKeyedServices(nameof(RabbitClient))
 
     /// <inheritdoc/>
     public async Task<TResponseModel<MessageComplexIdsModel>> SendTextMessageTelegramAsync(SendTextMessageTelegramBotModel message_telegram, bool waitResponse = true, CancellationToken token = default)
-        => await rabbitClient.MqRemoteCallAsync<TResponseModel<MessageComplexIdsModel>>(GlobalStaticConstantsTransmission.TransmissionQueues.SendTextMessageTelegramReceive, message_telegram, waitResponse, token) ?? new();
+        => await rabbitClient.MqRemoteCallAsync<TResponseModel<MessageComplexIdsModel>>(GlobalStaticConstantsTransmission.TransmissionQueues.SendTextMessageTelegramReceive, message_telegram, waitResponse: waitResponse, token: token) ?? new();
 
     /// <inheritdoc/>
     public async Task<TResponseModel<SendMessageResponseModel>> SendWappiMessageAsync(EntryAltExtModel message, bool waitResponse = true, CancellationToken token = default)
-        => await rabbitClient.MqRemoteCallAsync<TResponseModel<SendMessageResponseModel>>(GlobalStaticConstantsTransmission.TransmissionQueues.SendWappiMessageReceive, message, waitResponse, token) ?? new();
+        => await rabbitClient.MqRemoteCallAsync<TResponseModel<SendMessageResponseModel>>(GlobalStaticConstantsTransmission.TransmissionQueues.SendWappiMessageReceive, message, waitResponse: waitResponse, token: token) ?? new();
 
     /// <inheritdoc/>
     public async Task<ResponseBaseModel> SetWebConfigHelpDeskAsync(WebConfigModel webConf, bool waitResponse = true, CancellationToken token = default)
-        => await rabbitClient.MqRemoteCallAsync<ResponseBaseModel>(GlobalStaticConstantsTransmission.TransmissionQueues.SetWebConfigHelpDeskReceive, webConf, waitResponse, token) ?? new();
+        => await rabbitClient.MqRemoteCallAsync<ResponseBaseModel>(GlobalStaticConstantsTransmission.TransmissionQueues.SetWebConfigHelpDeskReceive, webConf, waitResponse: waitResponse, token: token) ?? new();
 
     /// <inheritdoc/>
     public async Task<ResponseBaseModel> SetWebConfigStorageAsync(WebConfigModel webConf, bool waitResponse = true, CancellationToken token = default)
-        => await rabbitClient.MqRemoteCallAsync<ResponseBaseModel>(GlobalStaticConstantsTransmission.TransmissionQueues.SetWebConfigStorageReceive, webConf, waitResponse, token) ?? new();
+        => await rabbitClient.MqRemoteCallAsync<ResponseBaseModel>(GlobalStaticConstantsTransmission.TransmissionQueues.SetWebConfigStorageReceive, webConf, waitResponse: waitResponse, token: token) ?? new();
 
     /// <inheritdoc/>
     public async Task<ResponseBaseModel> SetWebConfigTelegramAsync(TelegramBotConfigModel webConf, bool waitResponse = true, CancellationToken token = default)
-        => await rabbitClient.MqRemoteCallAsync<ResponseBaseModel>(GlobalStaticConstantsTransmission.TransmissionQueues.SetWebConfigTelegramReceive, webConf, waitResponse, token) ?? new();
+        => await rabbitClient.MqRemoteCallAsync<ResponseBaseModel>(GlobalStaticConstantsTransmission.TransmissionQueues.SetWebConfigTelegramReceive, webConf, waitResponse: waitResponse, token: token) ?? new();
 }
