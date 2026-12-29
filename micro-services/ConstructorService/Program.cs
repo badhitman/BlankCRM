@@ -4,14 +4,10 @@
 
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
-using System.Diagnostics.Metrics;
 using NLog.Extensions.Logging;
-using OpenTelemetry.Metrics;
-using OpenTelemetry.Trace;
 using ConstructorService;
 using Newtonsoft.Json;
 using RemoteCallLib;
-using OpenTelemetry;
 using ServicesLib;
 using System.Text;
 using SharedLib;

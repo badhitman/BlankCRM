@@ -1,6 +1,10 @@
+////////////////////////////////////////////////
+// © https://github.com/badhitman - @FakeGov
+////////////////////////////////////////////////
+
 using RemoteCallLib;
-using SharedLib;
 using System.Text;
+using SharedLib;
 
 namespace LdapService;
 

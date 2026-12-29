@@ -3,15 +3,10 @@
 ////////////////////////////////////////////////
 
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Options;
-using System.Diagnostics.Metrics;
 using NLog.Extensions.Logging;
-using OpenTelemetry.Metrics;
-using OpenTelemetry.Trace;
 using MQTTnet.AspNetCore;
 using Newtonsoft.Json;
 using MQTTnet.Server;
-using OpenTelemetry;
 using RemoteCallLib;
 using ServicesLib;
 using System.Text;

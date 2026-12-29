@@ -3,14 +3,9 @@
 ////////////////////////////////////////////////
 
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Options;
-using System.Diagnostics.Metrics;
 using NLog.Extensions.Logging;
-using OpenTelemetry.Metrics;
-using OpenTelemetry.Trace;
 using Newtonsoft.Json;
 using MongoDB.Driver;
-using OpenTelemetry;
 using RemoteCallLib;
 using System.Text;
 using ServicesLib;

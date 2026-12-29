@@ -1,12 +1,11 @@
+////////////////////////////////////////////////
+// © https://github.com/badhitman - @FakeGov
+////////////////////////////////////////////////
+
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Options;
-using System.Diagnostics.Metrics;
 using NLog.Extensions.Logging;
-using OpenTelemetry.Metrics;
-using OpenTelemetry.Trace;
 using Newtonsoft.Json;
 using RemoteCallLib;
-using OpenTelemetry;
 using System.Text;
 using ServicesLib;
 using SharedLib;

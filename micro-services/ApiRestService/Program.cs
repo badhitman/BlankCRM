@@ -4,17 +4,12 @@
 
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Options;
 using Newtonsoft.Json.Converters;
-using System.Diagnostics.Metrics;
 using NLog.Extensions.Logging;
-using OpenTelemetry.Metrics;
-using OpenTelemetry.Trace;
 using System.Reflection;
 using Microsoft.OpenApi;
 using Newtonsoft.Json;
 using ApiRestService;
-using OpenTelemetry;
 using RemoteCallLib;
 using ServicesLib;
 using System.Text;

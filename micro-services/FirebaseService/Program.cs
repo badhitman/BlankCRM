@@ -1,13 +1,12 @@
+////////////////////////////////////////////////
+// © https://github.com/badhitman - @FakeGov
+////////////////////////////////////////////////
+
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Options;
-using System.Diagnostics.Metrics;
 using Google.Apis.Auth.OAuth2;
 using NLog.Extensions.Logging;
-using OpenTelemetry.Metrics;
-using OpenTelemetry.Trace;
 using Newtonsoft.Json;
 using FirebaseAdmin;
-using OpenTelemetry;
 using RemoteCallLib;
 using ServicesLib;
 using System.Text;
