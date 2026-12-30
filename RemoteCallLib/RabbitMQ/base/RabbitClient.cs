@@ -86,7 +86,7 @@ public class RabbitClient : IMQStandardClientRPC
     }
 
     /// <inheritdoc/>
-    public async Task<T?> MqRemoteCallAsync<T>(string queue, object? request = null, IDictionary<string, object?>? headers = null, bool waitResponse = true, CancellationToken tokenOuter = default)
+    public async Task<T?> MqRemoteCallAsync<T>(string queue, object? request = null, TransactionLockModel? lockTransact = null, bool waitResponse = true, CancellationToken tokenOuter = default)
     {
         if (queue.Contains('\\'))
             queue = queue.Replace("\\", "/");

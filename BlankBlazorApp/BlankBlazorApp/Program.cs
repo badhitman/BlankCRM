@@ -31,11 +31,12 @@ Encoding.RegisterProvider(System.Text.CodePagesEncodingProvider.Instance);
 Console.OutputEncoding = Encoding.UTF8;
 // Early init of NLog to allow startup and exception logging, before host is built
 Logger logger = LogManager.Setup().LoadConfigurationFromAppSettings().GetCurrentClassLogger();
-WebApplicationBuilder builder = WebApplication.CreateBuilder(args);
+WebApplicationBuilder builder = WebApplication
+    .CreateBuilder(args)
+    .AddServiceDefaults();
 
 builder.Logging.AddConsole(); // Adds console logging
 
-builder.AddServiceDefaults();
 // NLog: Setup NLog for Dependency injection
 builder.Logging.ClearProviders()
     .AddOpenTelemetry(logging =>
@@ -50,7 +51,9 @@ builder.Services.AddOptions();
 
 _confMQTT.Reload(builder.Configuration.GetSection(RealtimeMQTTClientConfigModel.Configuration).Get<RealtimeMQTTClientConfigModel>()!);
 logger.Warn($"mqtt config: {JsonConvert.SerializeObject(_confMQTT)}");
-builder.Services.AddSingleton(sp => _confMQTT);
+builder.Services
+    .AddSingleton(sp => _confMQTT)
+    .InitCache($"RedisConnectionString{_modePrefix}");
 
 builder.Services.AddIdleCircuitHandler(options =>
     options.IdleTimeout = TimeSpan.FromMinutes(5));
@@ -198,7 +201,7 @@ builder.Services
 
 builder.Services.WebAppRegisterMqListeners();
 #endregion
-builder.Services.OTelRegister(appName, ["Microsoft.AspNetCore.Hosting","Microsoft.AspNetCore.Server.Kestrel"]);
+builder.Services.OTelRegister(appName, ["Microsoft.AspNetCore.Hosting", "Microsoft.AspNetCore.Server.Kestrel"]);
 
 WebApplication app = builder.Build();
 

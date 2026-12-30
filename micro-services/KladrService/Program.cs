@@ -16,14 +16,15 @@ namespace KladrService;
 
 public class Program
 {
+    static readonly RealtimeMQTTClientConfigModel _confMQTT = RealtimeMQTTClientConfigModel.BuildEmpty();
+    static readonly Logger logger = LogManager.GetCurrentClassLogger();
+
     public static async Task Main(string[] args)
     {
-        RealtimeMQTTClientConfigModel _confMQTT = RealtimeMQTTClientConfigModel.BuildEmpty();
         Console.OutputEncoding = Encoding.UTF8;
-        HostApplicationBuilder builder = Host.CreateApplicationBuilder(args);
-
-        Logger logger = LogManager.GetCurrentClassLogger();
-        builder.AddServiceDefaults();
+        HostApplicationBuilder builder = Host
+            .CreateApplicationBuilder(args)
+            .AddServiceDefaults();
 
         // NLog: Setup NLog for Dependency injection
         builder.Logging
@@ -40,7 +41,9 @@ public class Program
 
         _confMQTT.Reload(builder.Configuration.GetSection(RealtimeMQTTClientConfigModel.Configuration).Get<RealtimeMQTTClientConfigModel>()!);
         logger.Warn($"mqtt config: {JsonConvert.SerializeObject(_confMQTT)}");
-        builder.Services.AddSingleton(sp => _confMQTT);
+        builder.Services
+            .AddSingleton(sp => _confMQTT)
+            .InitCache($"RedisConnectionString{_modePrefix}");
 
         builder.Services
             .Configure<RabbitMQConfigModel>(builder.Configuration.GetSection(RabbitMQConfigModel.Configuration))
@@ -74,7 +77,7 @@ public class Program
         {
             cc.BaseAddress = new Uri($"http://{_mqConf.HostName}:{_mqConf.PortManagementPlugin}/");
             string authenticationString = $"{_mqConf.UserName}:{_mqConf.Password}";
-            string base64EncodedAuthenticationString = Convert.ToBase64String(System.Text.Encoding.ASCII.GetBytes(authenticationString));
+            string base64EncodedAuthenticationString = Convert.ToBase64String(Encoding.ASCII.GetBytes(authenticationString));
             cc.DefaultRequestHeaders.Add("Authorization", $"Basic {base64EncodedAuthenticationString}");
         });
 

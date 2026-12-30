@@ -13,7 +13,10 @@ public class Program
     public static async Task Main(string[] args)
     {
         Console.OutputEncoding = Encoding.UTF8;
-        var builder = Host.CreateApplicationBuilder(args);
+        HostApplicationBuilder builder = Host
+            .CreateApplicationBuilder(args)
+            .AddServiceDefaults();
+
         builder.Services.AddHostedService<Worker>();
 
         builder.Services

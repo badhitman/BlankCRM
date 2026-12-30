@@ -15,12 +15,13 @@ using DbcLib;
 using NLog;
 
 RealtimeMQTTClientConfigModel _confMQTT = RealtimeMQTTClientConfigModel.BuildEmpty();
-Console.OutputEncoding = Encoding.UTF8;
-// Early init of NLog to allow startup and exception logging, before host is built
 Logger logger = LogManager.Setup().LoadConfigurationFromFile().GetCurrentClassLogger();
-HostApplicationBuilder builder = Host.CreateApplicationBuilder(args);
+Console.OutputEncoding = Encoding.UTF8;
 
-builder.AddServiceDefaults();
+HostApplicationBuilder builder = Host
+    .CreateApplicationBuilder(args)
+    .AddServiceDefaults();
+
 builder
     .Logging
     .ClearProviders()
@@ -37,7 +38,9 @@ builder.Services.AddOptions();
 
 _confMQTT.Reload(builder.Configuration.GetSection(RealtimeMQTTClientConfigModel.Configuration).Get<RealtimeMQTTClientConfigModel>()!);
 logger.Warn($"mqtt config: {JsonConvert.SerializeObject(_confMQTT)}");
-builder.Services.AddSingleton(sp => _confMQTT);
+builder.Services
+    .AddSingleton(sp => _confMQTT)
+    .InitCache($"RedisConnectionString{_modePrefix}");
 
 builder.Services
     .Configure<RabbitMQConfigModel>(builder.Configuration.GetSection(RabbitMQConfigModel.Configuration))

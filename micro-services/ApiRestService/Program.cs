@@ -19,12 +19,12 @@ using DbcLib;
 using NLog;
 
 RealtimeMQTTClientConfigModel _confMQTT = RealtimeMQTTClientConfigModel.BuildEmpty();
-Console.OutputEncoding = Encoding.UTF8;
 Logger logger = LogManager.Setup().LoadConfigurationFromAppSettings().GetCurrentClassLogger();
+Console.OutputEncoding = Encoding.UTF8;
+WebApplicationBuilder builder = WebApplication
+    .CreateBuilder(args)
+    .AddServiceDefaults();
 
-WebApplicationBuilder builder = WebApplication.CreateBuilder(args);
-
-builder.AddServiceDefaults();
 builder
     .Logging
     .ClearProviders()
@@ -43,7 +43,9 @@ builder.Services.AddOptions();
 
 _confMQTT.Reload(builder.Configuration.GetSection(RealtimeMQTTClientConfigModel.Configuration).Get<RealtimeMQTTClientConfigModel>()!);
 logger.Warn($"mqtt config: {JsonConvert.SerializeObject(_confMQTT)}");
-builder.Services.AddSingleton(sp => _confMQTT);
+builder.Services
+    .AddSingleton(sp => _confMQTT)
+    .InitCache($"RedisConnectionString{_modePrefix}");
 
 builder.Services
     .Configure<RabbitMQConfigModel>(builder.Configuration.GetSection(RabbitMQConfigModel.Configuration))
@@ -57,12 +59,6 @@ builder.Services.AddMemoryCache();
 string connectionNLogsString = builder.Configuration.GetConnectionString($"NLogsConnection{_modePrefix}") ?? throw new InvalidOperationException($"Connection string 'NLogsConnection{_modePrefix}' not found.");
 builder.Services.AddDbContextFactory<NLogsContext>(opt =>
     opt.UseNpgsql(connectionNLogsString));
-
-builder.Services.AddStackExchangeRedisCache(options =>
-{
-    options.Configuration = builder.Configuration.GetConnectionString($"RedisConnectionString{_modePrefix}");
-})
-.AddSingleton<IManualCustomCacheService, ManualCustomCacheService>();
 
 builder.Services.AddHttpContextAccessor();
 

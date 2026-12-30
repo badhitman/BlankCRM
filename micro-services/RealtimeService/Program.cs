@@ -18,12 +18,16 @@ namespace RealtimeService;
 
 public class Program
 {
-    static Logger logger = LogManager.Setup().LoadConfigurationFromFile().GetCurrentClassLogger();
+    static readonly Logger logger = LogManager.Setup().LoadConfigurationFromFile().GetCurrentClassLogger();
     static readonly RealtimeMQTTClientConfigModel _confMQTT = RealtimeMQTTClientConfigModel.BuildEmpty();
+
     public static async Task Main(string[] args)
     {
         Console.OutputEncoding = Encoding.UTF8;
-        WebApplicationBuilder builder = WebApplication.CreateBuilder(args);
+        WebApplicationBuilder builder = WebApplication
+            .CreateBuilder(args)
+            .AddServiceDefaults();
+
         builder
             .Logging
             .ClearProviders()
@@ -40,7 +44,10 @@ public class Program
 
         _confMQTT.Reload(builder.Configuration.GetSection(RealtimeMQTTClientConfigModel.Configuration).Get<RealtimeMQTTClientConfigModel>()!);
         logger.Warn($"mqtt config: {JsonConvert.SerializeObject(_confMQTT)}");
-        builder.Services.AddSingleton(sp => _confMQTT);
+        builder.Services
+            .AddSingleton(sp => _confMQTT).InitCache($"RedisConnectionString{_modePrefix}")
+            .InitCache($"RedisConnectionString{_modePrefix}")
+            ;
 
         builder.WebHost.ConfigureKestrel((b, o) =>
         {
@@ -50,7 +57,6 @@ public class Program
             // See code below for URI configuration.
             //o.ListenAnyIP(3883); // Default HTTP pipeline
         });
-        builder.AddServiceDefaults();
 
         builder.Services.AddMemoryCache();
 
@@ -61,15 +67,6 @@ public class Program
         string connectionRealtime = builder.Configuration.GetConnectionString($"RealtimeConnection{_modePrefix}") ?? throw new InvalidOperationException($"Connection string 'RealtimeConnection{_modePrefix}' not found.");
         builder.Services.AddDbContextFactory<RealtimeContext>(opt =>
             opt.UseNpgsql(connectionRealtime));
-
-        builder.Services
-            .AddStackExchangeRedisCache(options =>
-            {
-                options.Configuration = builder.Configuration.GetConnectionString($"RedisConnectionString{_modePrefix}");
-            })
-            .AddSingleton<IManualCustomCacheService, ManualCustomCacheService>()
-            .AddSingleton<IIdentityTransmission, IdentityTransmissionRabbit>()
-        ;
 
         builder.Services.AddSingleton(sp => _confMQTT);
 
@@ -120,8 +117,8 @@ public class Program
 
         builder.Services.RealtimeRegisterListenersRabbitMQ();
         #endregion
-        builder.Services.OTelRegister(appName, ["Microsoft.AspNetCore.Hosting","Microsoft.AspNetCore.Server.Kestrel"]);
-        
+        builder.Services.OTelRegister(appName, ["Microsoft.AspNetCore.Hosting", "Microsoft.AspNetCore.Server.Kestrel"]);
+
         WebApplication app = builder.Build();
 
         await app.Services

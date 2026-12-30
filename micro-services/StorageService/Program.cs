@@ -20,16 +20,18 @@ namespace StorageService;
 /// </summary>
 public class Program
 {
+    static readonly Logger logger = LogManager.Setup().LoadConfigurationFromFile().GetCurrentClassLogger();
     static readonly RealtimeMQTTClientConfigModel _confMQTT = RealtimeMQTTClientConfigModel.BuildEmpty();
+
     /// <summary>
     /// Main
     /// </summary>
     public static async Task Main(string[] args)
     {
         Console.OutputEncoding = Encoding.UTF8;
-        HostApplicationBuilder builder = Host.CreateApplicationBuilder(args);
-        Logger logger = LogManager.Setup().LoadConfigurationFromFile().GetCurrentClassLogger();
-        builder.AddServiceDefaults();
+        HostApplicationBuilder builder = Host
+            .CreateApplicationBuilder(args)
+            .AddServiceDefaults();        
 
         // NLog: Setup NLog for Dependency injection
         builder.Logging
@@ -73,6 +75,7 @@ public class Program
 
         MongoConfigModel _mongoConf = builder.Configuration.GetSection(MongoConfigModel.Configuration).Get<MongoConfigModel>()!;
         builder.Services
+            .InitCache($"RedisConnectionString{_modePrefix}")
             .AddSingleton(sp => new MongoClient(_mongoConf.ToString()).GetDatabase($"{_mongoConf.BusHistorySystemName}{GlobalStaticConstantsTransmission.GetModePrefix}") as IMongoDatabase);
         ;
 
@@ -99,7 +102,7 @@ public class Program
         builder.Services.StorageRegisterMqListeners();
         #endregion
         builder.Services.OTelRegister(appName, ["Microsoft.AspNetCore.Hosting"]);
-        
+
         IHost app = builder.Build();
 
         using (IServiceScope ss = app.Services.CreateScope())

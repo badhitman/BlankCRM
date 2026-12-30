@@ -2,18 +2,18 @@
 // © https://github.com/badhitman - @FakeGov
 ////////////////////////////////////////////////
 
-using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
-using NLog;
-using OpenTelemetry;
+using System.Diagnostics.Metrics;
 using OpenTelemetry.Metrics;
 using OpenTelemetry.Trace;
+using OpenTelemetry;
 using RemoteCallLib;
 using SharedLib;
-using System.Diagnostics.Metrics;
+using NLog;
 
 namespace ServicesLib;
 
@@ -92,6 +92,16 @@ public static partial class SystemExtensions
         confManager.AddEnvironmentVariables();
         confManager.AddCommandLine(args);
         return _modePrefix;
+    }
+
+    /// <inheritdoc/>
+    public static IServiceCollection InitCache(this IServiceCollection services, string _redisConnectionString)
+    {
+        services
+            .AddStackExchangeRedisCache(options => { options.Configuration = _redisConnectionString; })
+            .AddSingleton<IManualCustomCacheService, ManualCustomCacheService>();
+
+        return services;
     }
 
     /// <inheritdoc/>

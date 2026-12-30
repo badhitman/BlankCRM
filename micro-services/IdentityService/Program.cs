@@ -24,18 +24,18 @@ namespace IdentityService;
 /// </summary>
 public class Program
 {
+    static readonly RealtimeMQTTClientConfigModel _confMQTT = RealtimeMQTTClientConfigModel.BuildEmpty();
+    static readonly Logger logger = LogManager.GetCurrentClassLogger();
+
     /// <summary>
     /// Main
     /// </summary>
     public static async Task Main(string[] args)
     {
-        RealtimeMQTTClientConfigModel _confMQTT = RealtimeMQTTClientConfigModel.BuildEmpty();
         Console.OutputEncoding = Encoding.UTF8;
-        Logger logger = LogManager.GetCurrentClassLogger();
-
-        HostApplicationBuilder builder = Host.CreateApplicationBuilder(args);
-
-        builder.AddServiceDefaults();
+        HostApplicationBuilder builder = Host
+            .CreateApplicationBuilder(args)
+            .AddServiceDefaults();
 
         // NLog: Setup NLog for Dependency injection
         builder.Logging
@@ -52,7 +52,9 @@ public class Program
 
         _confMQTT.Reload(builder.Configuration.GetSection(RealtimeMQTTClientConfigModel.Configuration).Get<RealtimeMQTTClientConfigModel>()!);
         logger.Warn($"mqtt config: {JsonConvert.SerializeObject(_confMQTT)}");
-        builder.Services.AddSingleton(sp => _confMQTT);
+        builder.Services
+            .AddSingleton(sp => _confMQTT)
+            .InitCache($"RedisConnectionString{_modePrefix}");
 
         builder.Services
             .Configure<RabbitMQConfigModel>(builder.Configuration.GetSection(RabbitMQConfigModel.Configuration))
@@ -60,12 +62,6 @@ public class Program
             ;
 
         builder.Services.AddMemoryCache();
-        builder.Services.AddStackExchangeRedisCache(options =>
-        {
-            options.Configuration = builder.Configuration.GetConnectionString($"RedisConnectionString{_modePrefix}");
-        })
-        .AddSingleton<IManualCustomCacheService, ManualCustomCacheService>();
-
 
         string connectionIdentityString = builder.Configuration.GetConnectionString($"IdentityConnection{_modePrefix}") ?? throw new InvalidOperationException($"Connection string 'IdentityConnection{_modePrefix}' not found.");
         builder.Services.AddDbContextFactory<IdentityAppDbContext>(opt =>
@@ -146,7 +142,7 @@ public class Program
         builder.Services.IdentityRegisterMqListeners();
         #endregion
         builder.Services.OTelRegister(appName, ["Microsoft.AspNetCore.Hosting"]);
-        
+
         builder.Services.AddOptions();
 
         IHost host = builder.Build();
