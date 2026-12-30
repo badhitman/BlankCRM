@@ -32,7 +32,7 @@
 
 	<ItemGroup>
 		<ProjectReference Include="..\..\..\TinkofClientApi\TinkoffPaymentClientApi\TinkoffPaymentClientApi.csproj" />
-		<ProjectReference Include="..\..\BlankCRM.ServiceDefaults\BlankCRM.ServiceDefaults.csproj" />
+		<ProjectReference Include="..\..\Aspire\BlankCRM.ServiceDefaults\BlankCRM.ServiceDefaults.csproj" />
 		<ProjectReference Include="../../Libs/DBContextLibs/DbPostgreLib/DbPostgreLib.csproj" />
 		<ProjectReference Include="../../Libs/RemoteCallLib/RabbitMQ/RabbitMQCallLib.csproj" />
 		<ProjectReference Include="..\..\..\HtmlGenerator\HtmlGenerator.csproj" />

@@ -57,7 +57,7 @@
 	</ItemGroup>
 
 	<ItemGroup>
-		<ProjectReference Include="..\..\BlankCRM.ServiceDefaults\BlankCRM.ServiceDefaults.csproj" />
+		<ProjectReference Include="..\..\Aspire\BlankCRM.ServiceDefaults\BlankCRM.ServiceDefaults.csproj" />
 		<ProjectReference Include="../../Libs/Blazor/BlazorServerLib/BlazorWebLib.csproj" />
 		<ProjectReference Include="../../Libs/Blazor/Implements/BlazorArticlesLib/BlazorArticlesLib.csproj" />
 		<ProjectReference Include="../../Libs/Blazor/Implements/BlazorBankLib/BlazorBankLib.csproj" />
