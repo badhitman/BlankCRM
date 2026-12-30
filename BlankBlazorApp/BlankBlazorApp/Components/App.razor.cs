@@ -33,7 +33,7 @@ public partial class App
     AuthenticationStateProvider AuthRepo { get; set; } = default!;
 
 
-    /// <inheritdoc/>
+    /// <summary/>
     [CascadingParameter, EditorRequired]
     public required NavMainMenuModel NavMainMenu { get; set; }
 

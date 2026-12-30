@@ -8,14 +8,14 @@ using SharedLib;
 
 namespace BlankBlazorApp.Components.Pages;
 
-/// <inheritdoc/>
+/// <summary/>
 public partial class DocumentClientViewIntPage : BlazorBusyComponentBaseAuthModel
 {
     [Inject]
     IConstructorTransmission ConstructorRepo { get; set; } = default!;
 
 
-    /// <inheritdoc/>
+    /// <summary/>
     [Parameter, EditorRequired]
     public int DocumentId { get; set; }
 

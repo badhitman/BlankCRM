@@ -15,7 +15,7 @@ public partial class FirebaseMiddleware(RequestDelegate next)
 {
     readonly RequestDelegate _next = next;
 
-    /// <inheritdoc/>
+    /// <summary/>
     public async Task Invoke(HttpContext http_context, IOptions<FirebaseSDKConfigModel> fireOpt)
     {
         http_context.Response.Headers.Append($"Content-type", "text/javascript; charset=UTF-8");

@@ -4,19 +4,19 @@
 
 namespace RemoteCallLib;
 
-/// <inheritdoc/>
+/// <summary/>
 public class TransactionLockModel(string lockName, object? lockKey, string? msg = null)
 {
-    /// <inheritdoc/>
+    /// <summary/>
     public string LockName { get; } = lockName;
 
-    /// <inheritdoc/>
+    /// <summary/>
     public object? LockKey { get; } = lockKey;
 
-    /// <inheritdoc/>
+    /// <summary/>
     public string? Message { get; } = msg;
 
-    /// <inheritdoc/>
+    /// <summary/>
     public override string ToString()
     {
         return $"{LockName}.{LockKey}";
