@@ -23,8 +23,8 @@
 
 	<ItemGroup>
 		<ProjectReference Include="..\..\BlankCRM.ServiceDefaults\BlankCRM.ServiceDefaults.csproj" />
-		<ProjectReference Include="..\..\ServicesLib\ServicesLib.csproj" />
-		<ProjectReference Include="..\..\WebServerLib\WebServerLib.csproj" />
+		<ProjectReference Include="../../Libs/ServicesLib/ServicesLib.csproj" />
+		<ProjectReference Include="../../Libs/WebServerLib/WebServerLib.csproj" />
 	</ItemGroup>
 
 	<ItemGroup>

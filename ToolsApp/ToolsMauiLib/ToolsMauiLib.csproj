@@ -21,7 +21,7 @@
 	</ItemGroup>
 
 	<ItemGroup>
-		<ProjectReference Include="..\..\DBContextLibs\DbSqliteLib\DbSqliteLib.csproj" />
+		<ProjectReference Include="../../Libs/DBContextLibs/DbSqliteLib/DbSqliteLib.csproj" />
 	</ItemGroup>
 
 </Project>

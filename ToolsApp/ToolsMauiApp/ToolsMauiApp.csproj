@@ -125,10 +125,10 @@
 	</ItemGroup>
 
 	<ItemGroup>
-		<ProjectReference Include="..\..\Blazor\BlazorLib\BlazorLib.csproj" />
-		<ProjectReference Include="..\..\Blazor\Implements\BlazorKladrLib\BlazorKladrLib.csproj" />
-		<ProjectReference Include="..\..\Blazor\Implements\BlazorToolsAppLib\BlazorToolsAppLib.csproj" />
-		<ProjectReference Include="..\..\DBContextLibs\DbSqliteLib\DbSqliteLib.csproj" />
+		<ProjectReference Include="../../Libs/Blazor/BlazorLib/BlazorLib.csproj" />
+		<ProjectReference Include="../../Libs/Blazor/Implements/BlazorKladrLib/BlazorKladrLib.csproj" />
+		<ProjectReference Include="../../Libs/Blazor\Implements/BlazorToolsAppLib/BlazorToolsAppLib.csproj" />
+		<ProjectReference Include="../../Libs/DBContextLibs/DbSqliteLib/DbSqliteLib.csproj" />
 		<ProjectReference Include="..\ToolsMauiLib\ToolsMauiLib.csproj" />
 	</ItemGroup>
 

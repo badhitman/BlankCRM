@@ -4,50 +4,50 @@
     <Project Path="BlankBlazorApp/BlankBlazorApp/BlankBlazorApp.csproj" />
   </Folder>
   <Folder Name="/libs/">
-    <Project Path="CodegeneratorLib/CodegeneratorLib.csproj" />
-    <Project Path="IdentityLib/IdentityLib.csproj" />
-    <Project Path="ServicesLib/ServicesLib.csproj" Id="d4dd422e-126f-499b-99e3-2b021d56cc69" />
-    <Project Path="SharedLib/SharedLib.csproj" />
-    <Project Path="SharedLibStandard21/SharedLibStandard21.csproj" />
-    <Project Path="WebServerLib/WebServerLib.csproj" />
+    <Project Path="Libs/CodegeneratorLib/CodegeneratorLib.csproj" />
+    <Project Path="Libs/IdentityLib/IdentityLib.csproj" />
+    <Project Path="Libs/ServicesLib/ServicesLib.csproj" Id="d4dd422e-126f-499b-99e3-2b021d56cc69" />
+    <Project Path="Libs/SharedLib/SharedLib.csproj" />
+    <Project Path="Libs/SharedLibStandard21/SharedLibStandard21.csproj" />
+    <Project Path="Libs/WebServerLib/WebServerLib.csproj" />
   </Folder>
   <Folder Name="/libs/blazor/">
-    <Project Path="Blazor/BlazorLib/BlazorLib.csproj" />
-    <Project Path="Blazor/BlazorServerLib/BlazorWebLib.csproj" />
+    <Project Path="Libs/Blazor/BlazorLib/BlazorLib.csproj" />
+    <Project Path="Libs/Blazor/BlazorServerLib/BlazorWebLib.csproj" />
   </Folder>
   <Folder Name="/libs/blazor/implements/">
-    <Project Path="Blazor/Implements/BlazorArticlesLib/BlazorArticlesLib.csproj" />
-    <Project Path="Blazor/Implements/BlazorBankLib/BlazorBankLib.csproj" />
-    <Project Path="Blazor/Implements/BlazorCommerceLib/BlazorCommerceLib.csproj" />
-    <Project Path="Blazor/Implements/BlazorConstructorLib/BlazorConstructorLib.csproj" />
-    <Project Path="Blazor/Implements/BlazorFilesLib/BlazorFilesLib.csproj" />
-    <Project Path="Blazor/Implements/BlazorHelpdeskLib/BlazorHelpdeskLib.csproj" />
-    <Project Path="Blazor/Implements/BlazorKladrLib/BlazorKladrLib.csproj" />
-    <Project Path="Blazor/Implements/BlazorOutersLib/BlazorOutersLib.csproj" />
-    <Project Path="Blazor/Implements/BlazorRetailGTCLib/BlazorRetailGTCLib.csproj" />
-    <Project Path="Blazor/Implements/BlazorRetailLib/BlazorRetailLib.csproj" />
-    <Project Path="Blazor/Implements/BlazorRubricsLib/BlazorRubricsLib.csproj" />
-    <Project Path="Blazor/Implements/BlazorStockSharpLib/BlazorStockSharpLib.csproj" />
-    <Project Path="Blazor/Implements/BlazorTelegramLib/BlazorTelegramLib.csproj" />
-    <Project Path="Blazor/Implements/BlazorToolsAppLib/BlazorToolsAppLib.csproj" />
-    <Project Path="Blazor/Implements/BlazorTraceHistoryViewLib/BlazorTraceHistoryViewLib.csproj" />
-    <Project Path="Blazor/Implements/BlazorUsersLib/BlazorUsersLib.csproj" />
-    <Project Path="Blazor/Implements/BlazorWarehouseLib/BlazorWarehouseLib.csproj" />
-    <Project Path="Blazor/Implements/BlazorYaMapLib/BlazorYaMapLib.csproj" Id="60de21d4-6379-482c-bcae-405b2cc224a8" />
+    <Project Path="Libs/Blazor/Implements/BlazorArticlesLib/BlazorArticlesLib.csproj" />
+    <Project Path="Libs/Blazor/Implements/BlazorBankLib/BlazorBankLib.csproj" />
+    <Project Path="Libs/Blazor/Implements/BlazorCommerceLib/BlazorCommerceLib.csproj" />
+    <Project Path="Libs/Blazor/Implements/BlazorConstructorLib/BlazorConstructorLib.csproj" />
+    <Project Path="Libs/Blazor/Implements/BlazorFilesLib/BlazorFilesLib.csproj" />
+    <Project Path="Libs/Blazor/Implements/BlazorHelpdeskLib/BlazorHelpdeskLib.csproj" />
+    <Project Path="Libs/Blazor/Implements/BlazorKladrLib/BlazorKladrLib.csproj" />
+    <Project Path="Libs/Blazor/Implements/BlazorOutersLib/BlazorOutersLib.csproj" />
+    <Project Path="Libs/Blazor/Implements/BlazorRetailGTCLib/BlazorRetailGTCLib.csproj" />
+    <Project Path="Libs/Blazor/Implements/BlazorRetailLib/BlazorRetailLib.csproj" />
+    <Project Path="Libs/Blazor/Implements/BlazorRubricsLib/BlazorRubricsLib.csproj" />
+    <Project Path="Libs/Blazor/Implements/BlazorStockSharpLib/BlazorStockSharpLib.csproj" />
+    <Project Path="Libs/Blazor/Implements/BlazorTelegramLib/BlazorTelegramLib.csproj" />
+    <Project Path="Libs/Blazor/Implements/BlazorToolsAppLib/BlazorToolsAppLib.csproj" />
+    <Project Path="Libs/Blazor/Implements/BlazorTraceHistoryViewLib/BlazorTraceHistoryViewLib.csproj" />
+    <Project Path="Libs/Blazor/Implements/BlazorUsersLib/BlazorUsersLib.csproj" />
+    <Project Path="Libs/Blazor/Implements/BlazorWarehouseLib/BlazorWarehouseLib.csproj" />
+    <Project Path="Libs/Blazor/Implements/BlazorYaMapLib/BlazorYaMapLib.csproj" Id="60de21d4-6379-482c-bcae-405b2cc224a8" />
   </Folder>
   <Folder Name="/libs/bus/">
-    <File Path="RemoteCallLib/README.md" />
-    <Project Path="RemoteCallLib/MQTTCallLib/MQTTCallLib.csproj" />
-    <Project Path="RemoteCallLib/RabbitMQ/RabbitMQCallLib.csproj" />
+    <File Path="Libs/RemoteCallLib/README.md" />
+    <Project Path="Libs/RemoteCallLib/MQTTCallLib/MQTTCallLib.csproj" />
+    <Project Path="Libs/RemoteCallLib/RabbitMQ/RabbitMQCallLib.csproj" />
   </Folder>
   <Folder Name="/libs/db/">
-    <File Path="DBContextLibs/README.md" />
-    <Project Path="DBContextLibs/DbLayerLib/DbLayerLib.csproj" />
+    <File Path="Libs/DBContextLibs/README.md" />
+    <Project Path="Libs/DBContextLibs/DbLayerLib/DbLayerLib.csproj" />
   </Folder>
   <Folder Name="/libs/db/drivers/">
-    <Project Path="DBContextLibs/DbMySQLLib/DbMySQLLib.csproj" />
-    <Project Path="DBContextLibs/DbPostgreLib/DbPostgreLib.csproj" />
-    <Project Path="DBContextLibs/DbSqliteLib/DbSqliteLib.csproj" />
+    <Project Path="Libs/DBContextLibs/DbMySQLLib/DbMySQLLib.csproj" />
+    <Project Path="Libs/DBContextLibs/DbPostgreLib/DbPostgreLib.csproj" />
+    <Project Path="Libs/DBContextLibs/DbSqliteLib/DbSqliteLib.csproj" />
   </Folder>
   <Folder Name="/maui/">
     <Project Path="ToolsApp/ToolsMauiApp/ToolsMauiApp.csproj">

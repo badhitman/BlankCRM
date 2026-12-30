@@ -57,27 +57,27 @@
 	</ItemGroup>
 
 	<ItemGroup>
-		<ProjectReference Include="..\..\Blazor\BlazorServerLib\BlazorWebLib.csproj" />
 		<ProjectReference Include="..\..\BlankCRM.ServiceDefaults\BlankCRM.ServiceDefaults.csproj" />
-		<ProjectReference Include="..\..\Blazor\Implements\BlazorArticlesLib\BlazorArticlesLib.csproj" />
-		<ProjectReference Include="..\..\Blazor\Implements\BlazorBankLib\BlazorBankLib.csproj" />
-		<ProjectReference Include="..\..\Blazor\Implements\BlazorCommerceLib\BlazorCommerceLib.csproj" />
-		<ProjectReference Include="..\..\Blazor\Implements\BlazorConstructorLib\BlazorConstructorLib.csproj" />
-		<ProjectReference Include="..\..\Blazor\Implements\BlazorFilesLib\BlazorFilesLib.csproj" />
-		<ProjectReference Include="..\..\Blazor\Implements\BlazorHelpdeskLib\BlazorHelpdeskLib.csproj" />
-		<ProjectReference Include="..\..\Blazor\Implements\BlazorKladrLib\BlazorKladrLib.csproj" />
-		<ProjectReference Include="..\..\Blazor\Implements\BlazorOutersLib\BlazorOutersLib.csproj" />
-		<ProjectReference Include="..\..\Blazor\Implements\BlazorRetailGTCLib\BlazorRetailGTCLib.csproj" />
-		<ProjectReference Include="..\..\Blazor\Implements\BlazorRubricsLib\BlazorRubricsLib.csproj" />
-		<ProjectReference Include="..\..\Blazor\Implements\BlazorStockSharpLib\BlazorStockSharpLib.csproj" />
-		<ProjectReference Include="..\..\Blazor\Implements\BlazorTelegramLib\BlazorTelegramLib.csproj" />
-		<ProjectReference Include="..\..\Blazor\Implements\BlazorTraceHistoryViewLib\BlazorTraceHistoryViewLib.csproj" />
-		<ProjectReference Include="..\..\Blazor\Implements\BlazorUsersLib\BlazorUsersLib.csproj" />
-		<ProjectReference Include="..\..\Blazor\Implements\BlazorWarehouseLib\BlazorWarehouseLib.csproj" />
-		<ProjectReference Include="..\..\Blazor\Implements\BlazorYaMapLib\BlazorYaMapLib.csproj" />
-		<ProjectReference Include="..\..\RemoteCallLib\MQTTCallLib\MQTTCallLib.csproj" />
-		<ProjectReference Include="..\..\ServicesLib\ServicesLib.csproj" />
-		<ProjectReference Include="..\..\WebServerLib\WebServerLib.csproj" />
+		<ProjectReference Include="../../Libs/Blazor/BlazorServerLib/BlazorWebLib.csproj" />
+		<ProjectReference Include="../../Libs/Blazor/Implements/BlazorArticlesLib/BlazorArticlesLib.csproj" />
+		<ProjectReference Include="../../Libs/Blazor/Implements/BlazorBankLib/BlazorBankLib.csproj" />
+		<ProjectReference Include="../../Libs/Blazor/Implements/BlazorCommerceLib/BlazorCommerceLib.csproj" />
+		<ProjectReference Include="../../Libs/Blazor/Implements/BlazorConstructorLib/BlazorConstructorLib.csproj" />
+		<ProjectReference Include="../../Libs/Blazor/Implements/BlazorFilesLib/BlazorFilesLib.csproj" />
+		<ProjectReference Include="../../Libs/Blazor/Implements/BlazorHelpdeskLib/BlazorHelpdeskLib.csproj" />
+		<ProjectReference Include="../../Libs/Blazor/Implements/BlazorKladrLib/BlazorKladrLib.csproj" />
+		<ProjectReference Include="../../Libs/Blazor/Implements/BlazorOutersLib/BlazorOutersLib.csproj" />
+		<ProjectReference Include="../../Libs/Blazor/Implements/BlazorRetailGTCLib/BlazorRetailGTCLib.csproj" />
+		<ProjectReference Include="../../Libs/Blazor/Implements/BlazorRubricsLib/BlazorRubricsLib.csproj" />
+		<ProjectReference Include="../../Libs/Blazor/Implements/BlazorStockSharpLib/BlazorStockSharpLib.csproj" />
+		<ProjectReference Include="../../Libs/Blazor/Implements/BlazorTelegramLib//BlazorTelegramLib.csproj" />
+		<ProjectReference Include="../../Libs/Blazor/Implements/BlazorTraceHistoryViewLib/BlazorTraceHistoryViewLib.csproj" />
+		<ProjectReference Include="../../Libs/Blazor/Implements/BlazorUsersLib/BlazorUsersLib.csproj" />
+		<ProjectReference Include="../../Libs/Blazor/Implements/BlazorWarehouseLib/BlazorWarehouseLib.csproj" />
+		<ProjectReference Include="../../Libs/Blazor/Implements/BlazorYaMapLib/BlazorYaMapLib.csproj" />
+		<ProjectReference Include="../../Libs/RemoteCallLib/MQTTCallLib/MQTTCallLib.csproj" />
+		<ProjectReference Include="../../Libs/ServicesLib/ServicesLib.csproj" />
+		<ProjectReference Include="../../Libs/WebServerLib/WebServerLib.csproj" />
 		<ProjectReference Include="..\BlankBlazorApp.Client\BlankBlazorApp.Client.csproj" />
 	</ItemGroup>
 
