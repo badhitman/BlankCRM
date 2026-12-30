@@ -55,6 +55,7 @@ public partial class NomenclaturesManageComponent : BlazorRegistersComponent
         }
 
         await StorageRepo.SaveParameterAsync(EnabledOnlyFilter, GlobalStaticCloudStorageMetadata.RetailNomenclaturesEnabledOnlyFilter(CurrentUserSession.UserId), true, false);
+        StateHasChanged();
     }
 
     async Task CreateNomenclatureAction(NomenclatureModelDB nom)
