@@ -281,7 +281,7 @@ public class RabbitClient : IMQStandardClientRPC
                 stopwatch.Stop();
             }
             else
-                loggerRepo.LogDebug($"Elapsed [{queue}] -> [{_replyQueueName}]: {stopwatch.Elapsed} > {TimeSpan.FromMilliseconds(RabbitConfigRepo.RemoteCallTimeoutMs)}");
+                loggerRepo.LogDebug($"Elapsed [{queue}]: {stopwatch.Elapsed} > {TimeSpan.FromMilliseconds(RabbitConfigRepo.RemoteCallTimeoutMs)}");
         }
         else
         {
@@ -293,7 +293,7 @@ public class RabbitClient : IMQStandardClientRPC
 
         if (typeof(T) != typeof(object) && (res_io is null || res_io.Response is null))
         {
-            msg = $"Response MQ/IO is null [{queue}] -> [{_replyQueueName}]: {stopwatch.Elapsed} > {TimeSpan.FromMilliseconds(RabbitConfigRepo.RemoteCallTimeoutMs)}";
+            msg = $"Response MQ/IO is null [{queue}] (Elapsed {stopwatch.Elapsed}/{TimeSpan.FromMilliseconds(RabbitConfigRepo.RemoteCallTimeoutMs)}): TypeName = [{typeof(T).Name}]. Payload = [{request_payload_json}]";
             loggerRepo.LogError(msg);
             return default;
         }
