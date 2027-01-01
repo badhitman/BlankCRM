@@ -305,6 +305,11 @@ public static partial class GlobalStaticConstantsRoutes
         public const string REGISTERS_CONTROLLER_NAME = "registers";
 
         /// <summary>
+        /// History
+        /// </summary>
+        public const string HISTORY_CONTROLLER_NAME = "history";
+
+        /// <summary>
         /// Notifications
         /// </summary>
         public const string NOTIFICATIONS_CONTROLLER_NAME = "notifications";

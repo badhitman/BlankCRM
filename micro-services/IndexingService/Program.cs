@@ -55,7 +55,7 @@ public class Program
 
         MongoConfigModel _mongoConf = builder.Configuration.GetSection(MongoConfigModel.Configuration).Get<MongoConfigModel>()!;
         builder.Services
-            .AddSingleton(sp => new MongoClient(_mongoConf.ToString()).GetDatabase($"{_mongoConf.BusHistorySystemName}{GlobalStaticConstantsTransmission.GetModePrefix}") as IMongoDatabase);
+            .AddSingleton(sp => new MongoClient(_mongoConf.ToString()).GetDatabase($"{_mongoConf.BusHistorySystemName}{GlobalStaticConstantsTransmission.GetModePrefix}"));
         ;
 
         builder.Services

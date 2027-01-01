@@ -111,7 +111,7 @@ public partial class RetailService : IRetailService
            .Where(x => _offersIds.Contains(x.OfferId))
            .ToListAsync(cancellationToken: token);
 
-        ResponseBaseModel res = await DoIt(context, transaction, docDb.Rows, res_WarehouseReserveForRetailOrder.Response == true, !offOrdersStatuses.Contains(_newStatus), offerAvailabilityDB, docDb, token);
+        ResponseBaseModel res = await DoMoveRegisters(context, transaction, docDb.Rows, res_WarehouseReserveForRetailOrder.Response == true, !offOrdersStatuses.Contains(_newStatus), offerAvailabilityDB, docDb, token);
         if (!res.Success())
         {
             await transaction.RollbackAsync(token);
@@ -222,7 +222,7 @@ public partial class RetailService : IRetailService
            .Where(x => _offersIds.Contains(x.OfferId))
            .ToListAsync(cancellationToken: token);
 
-        ResponseBaseModel sRes = await DoIt(context, transaction, orderDb.Rows, res_WarehouseReserveForRetailOrder.Response == true, !offOrdersStatuses.Contains(_newStatus), offerAvailabilityDB, orderDb, token);
+        ResponseBaseModel sRes = await DoMoveRegisters(context, transaction, orderDb.Rows, res_WarehouseReserveForRetailOrder.Response == true, !offOrdersStatuses.Contains(_newStatus), offerAvailabilityDB, orderDb, token);
         if (!sRes.Success())
         {
             await transaction.RollbackAsync(token);
@@ -323,7 +323,7 @@ public partial class RetailService : IRetailService
            .Where(x => _offersIds.Contains(x.OfferId))
            .ToListAsync(cancellationToken: token);
 
-        ResponseBaseModel sRes = await DoIt(context, transaction, orderDb.Rows, res_WarehouseReserveForRetailOrder.Response == true, !offOrdersStatuses.Contains(_newStatus), offerAvailabilityDB, orderDb, token);
+        ResponseBaseModel sRes = await DoMoveRegisters(context, transaction, orderDb.Rows, res_WarehouseReserveForRetailOrder.Response == true, !offOrdersStatuses.Contains(_newStatus), offerAvailabilityDB, orderDb, token);
         if (!sRes.Success())
         {
             await transaction.RollbackAsync(token);
@@ -342,8 +342,10 @@ public partial class RetailService : IRetailService
         return res;
     }
 
-    /// <inheritdoc/>
-    async Task<ResponseBaseModel> DoIt(CommerceContext context, IDbContextTransaction transaction, List<RowOfRetailOrderDocumentModelDB> rows, bool reserveForRetailOrder, bool isEnableDocument, List<OfferAvailabilityModelDB> offerAvailabilityDB, DocumentRetailModelDB retailOrderDb, CancellationToken token = default)
+    /// <summary>
+    /// Выполнить движения регистров
+    /// </summary>
+    async Task<ResponseBaseModel> DoMoveRegisters(CommerceContext context, IDbContextTransaction transaction, List<RowOfRetailOrderDocumentModelDB> rows, bool reserveForRetailOrder, bool isEnableDocument, List<OfferAvailabilityModelDB> offerAvailabilityDB, DocumentRetailModelDB retailOrderDb, CancellationToken token = default)
     {
         string prepareInfo = $"`{nameof(reserveForRetailOrder)}`:{reserveForRetailOrder};\n`{nameof(isEnableDocument)}`:{isEnableDocument};\n`{nameof(retailOrderDb)}`:{JsonConvert.SerializeObject(retailOrderDb, Formatting.Indented, GlobalStaticConstants.JsonSerializerSettings)};";
         foreach (RowOfRetailOrderDocumentModelDB row in rows)
@@ -486,7 +488,7 @@ public partial class RetailService : IRetailService
             .ThenByDescending(os => os.Id)
             .Skip(req.PageNum * req.PageSize)
             .Take(req.PageSize);
-        
+
         return new()
         {
             PageNum = req.PageNum,

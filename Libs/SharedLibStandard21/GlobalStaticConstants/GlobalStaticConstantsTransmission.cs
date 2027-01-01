@@ -1436,6 +1436,9 @@ public static partial class GlobalStaticConstantsTransmission
         /// <inheritdoc/>
         public static readonly string TraceRabbitActionSystemsReceive = Path.Combine(TransmissionQueueNamePrefixMQTT, $"{Routes.RABBIT_CONTROLLER_NAME}-{Routes.ACTION_CONTROLLER_NAME}", $"{Routes.SYSTEM_CONTROLLER_NAME}-{Routes.TRACE_ACTION_NAME}");
 
+        /// <inheritdoc/>
+        public static readonly string RegistersMovingSaveActionReceive = Path.Combine(TransmissionQueueNamePrefixMQTT, $"{Routes.REGISTERS_CONTROLLER_NAME}-{Routes.ACTION_CONTROLLER_NAME}", $"{Routes.HISTORY_CONTROLLER_NAME}-{Routes.SAVE_ACTION_NAME}");
+
         #region stock-sharp
         /// <inheritdoc/>
         public readonly static string TradeInstrumentStrategyStockSharpReceive = Path.Combine(TransmissionQueueNamePrefixMQTT, Routes.STOCKSHARP_CONTROLLER_NAME, $"{Routes.TRADE_CONTROLLER_NAME}-{Routes.INSTRUMENT_CONTROLLER_NAME}-{Routes.STRATEGY_CONTROLLER_NAME}");
